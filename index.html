@@ -1,0 +1,3763 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>SMD Work Tracker</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Serif+Khmer:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Ocean Blue 9-Swatch Palette: #C3E8F0 -> #A8DEEA -> #8AD5EC -> #45C3DC -> #0CAED4 -> #0990BF -> #0A73B0 -> #214080 -> #1F1B56 */
+      --bg: #f2f9fb;
+      --surface: #ffffff;
+      --surface-soft: #f6fbfd;
+      --subtle: #e6f5f9;
+      --ink: #131a33;
+      --ink-2: #2c3a58;
+      --muted: #4e627a;
+      --line: #d4eaf1;
+
+      --teal: #214080;
+      --teal-deep: #1f1b56;
+      --teal-soft: #e6f5f9;
+
+      --ocean: #0a73b0;
+      --cerulean: #0990bf;
+      --aqua: #0caed4;
+      --cyan: #45c3dc;
+      --sky: #8ad5ec;
+      --pale-aqua: #a8deea;
+      --ice: #c3e8f0;
+
+      --gold: #0a73b0;
+      --gold-dark: #0a73b0;
+      --gold-soft: #e6f5f9;
+
+      --ok: #0e6b53;
+      --ok-soft: #e6f7f2;
+      --warn-amber: #8f5707;
+      --warn-amber-soft: #fef6e4;
+      --danger: #b42318;
+      --danger-soft: #fef2f2;
+      --adjust: #b54708;
+      --adjust-soft: #fff3eb;
+      --indigo: #1f1b56;
+      --indigo-soft: #ebeaf7;
+
+      --shadow-xs: 0 1px 3px rgba(31, 27, 86, 0.05);
+      --shadow-sm: 0 4px 12px rgba(33, 64, 128, 0.07);
+      --shadow-lg: 0 -8px 28px rgba(31, 27, 86, 0.16);
+      --radius: 14px;
+      --radius-sm: 10px;
+
+      --font-head: 'Cinzel', 'Playfair Display', 'Noto Serif Khmer', 'Times New Roman', serif;
+      --font-display: 'Playfair Display', 'Times New Roman', 'Noto Serif Khmer', Georgia, serif;
+      --font-body: 'Times New Roman', Times, 'Noto Serif Khmer', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button, input, select, textarea { font-family: var(--font-body); }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 15px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== EXECUTIVE HEADER ==================== */
+    .hero-bar {
+      background: linear-gradient(135deg, #1f1b56 0%, #214080 55%, #0a73b0 100%);
+      color: #ffffff;
+      padding: 12px 15px 13px;
+      border-bottom: 2.5px solid #45c3dc;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 16px rgba(31, 27, 86, 0.18);
+    }
+    .hero-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .logo-frame {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid rgba(195, 232, 240, 0.85);
+      padding: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 7px;
+      display: block;
+    }
+    .logo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      background: var(--teal);
+      color: #c3e8f0;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    .brand-info { min-width: 0; }
+    .brand-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 410px) {
+      .hero-bar { padding: 10px 11px 11px; }
+      .logo-frame { width: 34px; height: 34px; }
+      .brand-title { font-size: 13.5px; letter-spacing: 0.15px; }
+      .icon-btn { width: 31px; height: 31px; }
+      .add-btn { height: 31px; padding: 0 10px; font-size: 12.5px; }
+    }
+    @media (min-width: 720px) {
+      .hero-inner, .app-wrap, .bottom-bar-inner, .sheet-card { max-width: 720px; }
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #c3e8f0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .role-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(195, 232, 240, 0.20);
+      color: #e8f8fc;
+      border: 1px solid rgba(168, 222, 234, 0.55);
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .icon-btn.spinning svg { animation: spin 0.75s linear infinite; }
+
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #0990bf 0%, #0a73b0 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(195, 232, 240, 0.45);
+      box-shadow: 0 3px 10px rgba(10, 115, 176, 0.34);
+    }
+    .add-btn:active { transform: scale(0.96); }
+
+    .app-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+    .app-wrap.has-bottom-bar {
+      padding-bottom: 92px;
+    }
+
+    /* ==================== CLEAN SUBPAGE BAR ==================== */
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      margin-bottom: 13px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-bottom: 2.5px solid #45c3dc;
+      box-shadow: var(--shadow-xs);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 5.5px 11px;
+    }
+    .nav-pill:hover { background: var(--teal-soft); }
+    .nav-pill.gold {
+      background: #e6f5f9;
+      border-color: #a8deea;
+      color: #0a73b0;
+    }
+    .sub-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sub-title {
+      font-family: var(--font-head);
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #1f1b56;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub-header .ver-chip {
+      background: #214080;
+      color: #c3e8f0;
+      border: none;
+    }
+
+    .ver-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1.5px 7.5px;
+      border-radius: 6px;
+      background: #214080;
+      color: #e6f7fb;
+      flex-shrink: 0;
+    }
+    .ver-chip.revised { background: #0a73b0; color: #ffffff; }
+
+    /* ==================== CARDS & SECTION HEADINGS ==================== */
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 13px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-xs);
+    }
+    .panel-accent {
+      border-top: 3px solid #0a73b0;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-label {
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.85px;
+      margin-bottom: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #e1f0f5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-label-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-label-bar::before {
+      content: '';
+      width: 4px;
+      height: 14px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #45c3dc 0%, #0a73b0 55%, #1f1b56 100%);
+      display: inline-block;
+    }
+    .step-badge-num {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    /* ==================== DETAIL HERO, STEPPER & NEXT-ACTION BANNER ==================== */
+    .detail-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .detail-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--teal-deep);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .detail-scope {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .progress-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      position: relative;
+      margin: 15px 0 12px;
+      padding-top: 2px;
+    }
+    .progress-track::before {
+      content: '';
+      position: absolute;
+      top: 11px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 2px;
+      background: var(--line);
+      z-index: 0;
+    }
+    .p-step {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .p-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid #a8deea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .p-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .p-step.done .p-dot { background: var(--ok); border-color: var(--ok); color: #ffffff; }
+    .p-step.done .p-lbl { color: var(--ok); }
+    .p-step.current .p-dot {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(10, 115, 176, 0.18);
+    }
+    .p-step.current .p-lbl { color: var(--teal); }
+    .p-step.adjust .p-dot {
+      background: var(--adjust);
+      border-color: var(--adjust);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(194, 81, 10, 0.16);
+    }
+    .p-step.adjust .p-lbl { color: var(--adjust); }
+
+    /* Plain-English "Current Flow / Waiting On" Callout */
+    .flow-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9.5px 12px;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      border-left: 3.5px solid var(--teal);
+      font-size: 13.5px;
+      color: var(--teal-deep);
+      margin-bottom: 12px;
+    }
+    .flow-banner.warn {
+      background: #e6f5f9;
+      border-left-color: #0a73b0;
+      color: #1f1b56;
+    }
+    .flow-banner.adjust {
+      background: var(--adjust-soft);
+      border-left-color: var(--adjust);
+      color: var(--adjust);
+    }
+    .flow-banner.ok {
+      background: var(--ok-soft);
+      border-left-color: var(--ok);
+      color: var(--ok);
+    }
+    .flow-banner-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      opacity: 0.85;
+      display: block;
+    }
+
+    /* Compact 4-Item Quick Strip inside Detail Hero */
+    .quick-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #e1f0f5;
+    }
+    .qs-item {
+      background: var(--surface-soft);
+      border: 1px solid #d9edf3;
+      border-radius: 9px;
+      padding: 7px 10px;
+      min-width: 0;
+    }
+    .qs-k {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+    .qs-v {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qs-v.empty { color: #94a3b8; font-weight: 400; }
+
+    /* Info Tab Spec Grid */
+    .detail-sec-title {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.85px;
+      margin: 12px 0 7px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .detail-sec-title:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 10px;
+    }
+    .spec-cell {
+      min-width: 0;
+      background: var(--surface-soft);
+      border: 1px solid #d9edf3;
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+    .spec-cell.full { grid-column: 1 / -1; }
+    .spec-k {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+    .spec-v {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .spec-v.empty { color: #94a3b8; font-weight: 400; }
+    .spec-v.normal { font-weight: 400; color: var(--ink-2); }
+    .spec-link { color: var(--teal); text-decoration: underline; font-weight: 700; }
+
+    /* Clean 3-Tab Underline Switcher: Files | Info | History */
+    .ul-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line);
+      margin: -4px 0 14px;
+    }
+    .ul-tab {
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 8px 4px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: -1px;
+    }
+    .ul-tab .mini-cnt {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .ul-tab.active {
+      color: var(--teal);
+      border-bottom-color: #0caed4;
+    }
+    .ul-tab.active .mini-cnt {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    /* ==================== STICKY BOTTOM ACTION BAR ==================== */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px 13px;
+    }
+    .bottom-bar-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      gap: 9px;
+    }
+    .bar-btn {
+      flex: 1;
+      padding: 11.5px 12px;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .bar-btn:active { transform: scale(0.98); }
+    .bar-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .bar-btn.teal { background: linear-gradient(135deg, #0a73b0 0%, #214080 100%); }
+    .bar-btn.gold { background: linear-gradient(135deg, #0990bf, #0a73b0); }
+    .bar-btn.ok { background: var(--ok); }
+    .bar-btn.danger { background: var(--danger); }
+    .bar-btn.soft { background: var(--subtle); color: var(--teal); border: 1px solid var(--line); }
+
+    /* ==================== BOTTOM SHEETS & FLOW GUIDE ==================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.15s ease-out;
+    }
+    .sheet-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      border-top: 3px solid #0a73b0;
+      padding: 16px 16px 22px;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.2s ease-out;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 13px;
+    }
+    .sheet-title {
+      font-family: var(--font-head);
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--teal);
+    }
+    .sheet-close {
+      background: var(--subtle);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .guide-step {
+      display: flex;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+    .guide-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .guide-txt { font-size: 13.5px; color: var(--ink-2); }
+    .guide-txt b { color: var(--teal-deep); }
+
+    /* ==================== SEARCH & HOME LIST ==================== */
+    .search-shell {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 3px 5px 3px 12px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 10px;
+    }
+    .search-shell:focus-within {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(10, 115, 176, 0.12);
+    }
+    .search-svg { color: var(--muted); flex-shrink: 0; }
+    .search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 8px;
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+    .search-input::placeholder { color: #94a3b8; }
+    .clear-search {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 17px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .filter-pill-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: none;
+      background: var(--subtle);
+      color: var(--teal);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill-btn.has-filters { background: var(--gold-soft); color: var(--gold-dark); }
+
+    .tab-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      scrollbar-width: none;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+    }
+    .tab-pill .cnt {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--ink-2);
+    }
+    .tab-pill.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .tab-pill.active .cnt { background: rgba(195, 232, 240, 0.24); color: #ffffff; }
+    .tab-pill.gold-tab .cnt { background: var(--gold-soft); color: var(--gold-dark); }
+    .tab-pill.danger-tab .cnt { background: var(--danger-soft); color: var(--danger); }
+    .tab-pill.danger-tab.active { background: var(--danger); border-color: var(--danger); }
+    .tab-pill.danger-tab.active .cnt { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+    .filters-drawer {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 11px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ==================== FORM CONTROLS ==================== */
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-bottom: 4.5px;
+    }
+    .field label .req { color: var(--danger); margin-left: 2px; }
+
+    input[type="text"], input[type="date"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 9.5px 11.5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%234e627a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+    input::placeholder, textarea::placeholder { color: #94a3b8; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(10, 115, 176, 0.12);
+    }
+    textarea { resize: vertical; line-height: 1.45; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .hint-small { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .more-toggle-btn {
+      width: 100%;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--teal);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-xs);
+    }
+    .more-toggle-btn:hover { background: var(--teal-soft); }
+
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+    .text-btn.accent { color: var(--teal); }
+
+    /* ==================== FILE UPLOAD & GIS/CAD MANAGER ==================== */
+    .upload-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10.5px 14px;
+      border: 1.5px dashed #8ad5ec;
+      border-radius: 11px;
+      background: #f6fbfd;
+      color: var(--teal);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .upload-btn:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .upload-btn.uploading {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      pointer-events: none;
+    }
+
+    .uploaded-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .file-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--ok-soft);
+      border: 1px solid rgba(21, 115, 71, 0.22);
+      font-size: 13px;
+    }
+    .file-chip.loading { background: var(--gold-soft); border-color: rgba(198, 144, 44, 0.3); }
+    .file-chip-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .file-ext {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2.5px 6px;
+      border-radius: 6px;
+      background: var(--teal);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .file-meta { min-width: 0; }
+    .file-name {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-decoration: none;
+      display: block;
+    }
+    .file-status { font-size: 11.5px; color: var(--ok); font-weight: 700; }
+    .file-chip.loading .file-status { color: var(--gold-dark); }
+    .file-rm-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1;
+      padding: 3px 6px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .file-rm-btn:hover { background: rgba(198, 40, 40, 0.1); color: var(--danger); }
+
+    .fcat-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .fcat-scroll { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+    .fcat-scroll::-webkit-scrollbar { display: none; }
+    .fcat-pill {
+      flex-shrink: 0;
+      padding: 4.5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fcat-pill.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .latest-toggle {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid rgba(10, 115, 176, 0.18);
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .latest-toggle.all-mode { background: var(--subtle); color: var(--muted); }
+
+    .link-pills { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .file-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+    .file-card.superseded { opacity: 0.62; border-style: dashed; }
+    .fc-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .fc-badge.Map { background: #eaf7f0; color: #146c43; }
+    .fc-badge.Document { background: #e6f5f9; color: #214080; }
+    .fc-badge.GIS { background: #c3e8f0; color: #0a73b0; }
+    .fc-badge.AutoCAD { background: #fff3eb; color: #b54708; }
+    .fc-badge.LMap { background: #fdf6e3; color: #855808; }
+
+    .fc-info { flex: 1; min-width: 0; }
+    .fc-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .src-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+    .src-tag.INT { background: var(--teal-soft); color: var(--teal); }
+    .src-tag.TEAM { background: var(--indigo-soft); color: var(--indigo); }
+    .src-tag.EXT { background: var(--gold-soft); color: var(--gold-dark); }
+    .src-tag.OLD { background: var(--subtle); color: var(--muted); }
+
+    .fc-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .fc-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--teal);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .fc-act-btn.dl { background: #0a73b0; }
+    .fc-act-btn:hover { opacity: 0.9; }
+
+    .file-row { display: flex; align-items: center; gap: 6px; }
+    .drive-link-btn {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      border: 1px solid rgba(10, 115, 176, 0.12);
+      color: var(--teal);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .file-toolbar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 0.9fr;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .ft-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9.5px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--teal);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ft-btn.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    .ft-btn:hover { opacity: 0.92; }
+    .ft-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .warn-box {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(198, 144, 44, 0.4);
+      color: var(--gold-dark);
+      font-size: 12.5px;
+      margin-bottom: 11px;
+    }
+
+    /* ==================== BUTTONS ==================== */
+    .form-footer { display: flex; gap: 10px; margin-top: 4px; }
+    .btn-secondary {
+      flex: 0 0 auto;
+      padding: 11.5px 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--subtle); }
+
+    .btn-primary {
+      width: 100%;
+      flex: 1;
+      padding: 11.5px 18px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0a73b0 0%, #214080 60%, #1f1b56 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(33, 64, 128, 0.24);
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ==================== HOME LIST CARDS + MINI 4-STEP FLOW BAR ==================== */
+    .list-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 2px 8px;
+    }
+    .list-meta-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .items-list { display: flex; flex-direction: column; gap: 9px; }
+    .work-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s, border-color 0.2s;
+    }
+    .work-card:hover { box-shadow: var(--shadow-sm); border-color: #8ad5ec; }
+    .work-card:active { transform: scale(0.988); }
+    .work-card.overdue { border-left: 3.5px solid var(--danger); }
+    .work-card.just-added { border-color: #0caed4; background: #f4fbfd; animation: popIn 0.25s ease-out; }
+    .work-card.pending-save { opacity: 0.85; }
+
+    .scope-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .card-body { flex: 1; min-width: 0; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Mini 4-Stage Pipeline Indicator directly on each card */
+    .mini-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .mf-seg {
+      height: 4px;
+      border-radius: 99px;
+      background: #d9edf3;
+    }
+    .mf-seg.done { background: var(--ok); }
+    .mf-seg.cur { background: var(--teal); }
+    .mf-seg.adj { background: var(--adjust); }
+
+    .card-foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid #e1f0f5;
+    }
+    .card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      min-width: 0;
+    }
+    .detail-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1f1b56;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .work-card:hover .detail-cue { color: var(--gold-dark); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: #1f1b56;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge.Check { background: #e3f4fa; color: #0a73b0; }
+    .badge.Approval { background: var(--warn-amber-soft); color: var(--warn-amber); }
+    .badge.Adjusting { background: var(--adjust-soft); color: var(--adjust); }
+    .badge.Approved, .badge.Finished { background: var(--ok-soft); color: var(--ok); }
+    .badge.External { background: var(--indigo-soft); color: var(--indigo); }
+    .badge.Overdue, .badge.Urgent { background: var(--danger-soft); color: var(--danger); }
+    .badge.High { background: var(--warn-amber-soft); color: var(--warn-amber); }
+    .badge.Muted { background: var(--subtle); color: var(--muted); }
+    .badge.saving { background: var(--gold-soft); color: var(--gold-dark); animation: pulse 1.1s infinite; }
+
+    .overdue-txt { color: var(--danger); font-weight: 700; }
+    .link-txt { color: var(--teal); font-weight: 700; }
+
+    .skel-card {
+      height: 82px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, #ffffff 25%, #e6f5f9 50%, #ffffff 75%);
+      background-size: 200% 100%;
+      border: 1px solid var(--line);
+      animation: shimmer 1.2s infinite;
+    }
+
+    /* ==================== TIMELINE ==================== */
+    .timeline { display: flex; flex-direction: column; gap: 11px; }
+    .tl-item { padding-left: 12px; border-left: 2.5px solid #45c3dc; }
+    .tl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; }
+    .tl-action { font-weight: 700; color: var(--teal); }
+    .tl-time { font-size: 12px; color: var(--muted); }
+    .tl-who { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+    .tl-comment {
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-top: 5px;
+      background: var(--surface-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+    .tl-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      text-decoration: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f1b56;
+      color: #ffffff;
+      border: 1px solid rgba(138, 213, 236, 0.55);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 99;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    
+    /* ==================== GOOGLE SITES / DESKTOP SIGN-IN SCREEN ==================== */
+    .auth-shell {
+      max-width: 420px;
+      margin: 28px auto 0;
+    }
+    .auth-card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      border-top: 3.5px solid #0a73b0;
+      box-shadow: var(--shadow-sm);
+      padding: 22px 20px;
+    }
+    .auth-head {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .auth-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1.5px solid var(--pale-aqua);
+      padding: 3px;
+      background: #ffffff;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-title {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+      color: #1f1b56;
+      letter-spacing: 0.5px;
+    }
+    .auth-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .code-input {
+      text-align: center;
+      font-size: 22px !important;
+      font-weight: 700;
+      letter-spacing: 6px;
+      padding: 12px !important;
+    }
+    .auth-err {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .logout-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(28px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="hero-bar">
+    <div class="hero-inner">
+      <div class="brand">
+        <div class="logo-frame">
+          <img
+            src="https://lh3.googleusercontent.com/d/1GhjrY0svVBJrQtWTxXNkZd2iO-WB2Urc=w256"
+            alt="SMD Logo"
+            class="brand-logo-img"
+            referrerpolicy="no-referrer"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://drive.google.com/thumbnail?id=1GhjrY0svVBJrQtWTxXNkZd2iO-WB2Urc&sz=w256';}else{this.style.display='none';document.getElementById('logoFallback').style.display='flex';}"
+          >
+          <div id="logoFallback" class="logo-fallback">SMD</div>
+        </div>
+        <div class="brand-info">
+          <div class="brand-title">SMD Work Tracker</div>
+          <div class="brand-sub">
+            <span id="hdrUserName">Connecting...</span>
+            <span class="role-tag hidden" id="hdrUserRole"></span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions" id="homeTopActions">
+        <button class="icon-btn" type="button" onclick="openGuideSheet()" title="Workflow Guide">?</button>
+        <button class="icon-btn" id="refreshBtn" onclick="loadData()" title="Refresh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+        <button class="add-btn" id="openCreateBtn" onclick="openCreateView()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>New</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-wrap" id="appWrap">
+    <!-- ==================== 0. SIGN-IN VIEW (GOOGLE SITES / DESKTOP) ==================== -->
+    <section id="view-auth" class="hidden">
+      <div class="auth-shell">
+        <div class="auth-card">
+          <div class="auth-head">
+            <div class="auth-logo">
+              <img src="https://lh3.googleusercontent.com/d/1GhjrY0svVBJrQtWTxXNkZd2iO-WB2Urc=w256" alt="SMD" class="brand-logo-img" referrerpolicy="no-referrer">
+            </div>
+            <div class="auth-title">SMD Work Tracker</div>
+            <div class="auth-sub">Send <b>/login</b> to your Telegram bot to get a 6-digit access code.</div>
+          </div>
+
+          <div class="field hidden" id="authApiWrap">
+            <label>Apps Script Backend URL (/exec) <span class="req">*</span></label>
+            <input id="authApiInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+
+          <div class="field">
+            <label>6-Digit Telegram Code <span class="req">*</span></label>
+            <input id="authCodeInput" class="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" onkeydown="if(event.key==='Enter')submitLoginCode()">
+          </div>
+
+          <button type="button" class="btn-primary" id="authSubmitBtn" onclick="submitLoginCode()">Sign In</button>
+          <div id="authErrBox" class="auth-err hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. HOME LIST VIEW ==================== -->
+    <section id="view-home">
+      <div class="search-shell">
+        <svg class="search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search ID, title, land ref, person..." oninput="onSearchInput()">
+        <button class="clear-search hidden" id="clearSearchBtn" onclick="clearSearch()" title="Clear">&times;</button>
+        <button class="filter-pill-btn" id="filterToggleBtn" onclick="toggleFilters()">Filter</button>
+      </div>
+
+      <div id="filtersDrawer" class="filters-drawer hidden">
+        <div class="filters-grid">
+          <select id="fScope" onchange="renderList()"><option value="">All Scopes</option></select>
+          <select id="fStatus" onchange="renderList()"><option value="">All Statuses</option></select>
+          <select id="fChecker" onchange="renderList()"><option value="">All Checkers</option></select>
+          <select id="fApprover" onchange="renderList()"><option value="">All Approvers</option></select>
+        </div>
+        <div style="text-align:right;margin-top:7px;">
+          <button class="text-btn accent" onclick="resetFilters()">Reset</button>
+        </div>
+      </div>
+
+      <!-- PIPELINE-ORDERED TABS: All -> My Action -> Process -> Check -> Approval -> Overdue -> Done -->
+      <div class="tab-strip">
+        <button class="tab-pill active" id="tab-all" onclick="setQuickMode('all')">
+          All <span class="cnt" id="cnt-all">0</span>
+        </button>
+        <button class="tab-pill gold-tab" id="tab-my" onclick="setQuickMode('my')">
+          My Action <span class="cnt" id="cnt-my">0</span>
+        </button>
+        <button class="tab-pill" id="tab-process" onclick="setQuickMode('process')">
+          Process <span class="cnt" id="cnt-process">0</span>
+        </button>
+        <button class="tab-pill gold-tab" id="tab-checking" onclick="setQuickMode('checking')">
+          Check <span class="cnt" id="cnt-checking">0</span>
+        </button>
+        <button class="tab-pill gold-tab" id="tab-approval" onclick="setQuickMode('approval')">
+          Approval <span class="cnt" id="cnt-approval">0</span>
+        </button>
+        <button class="tab-pill danger-tab" id="tab-overdue" onclick="setQuickMode('overdue')">
+          Overdue <span class="cnt" id="cnt-overdue">0</span>
+        </button>
+        <button class="tab-pill" id="tab-done" onclick="setQuickMode('done')">
+          Done <span class="cnt" id="cnt-done">0</span>
+        </button>
+      </div>
+
+      <div class="list-meta-bar">
+        <span class="list-meta-label" id="listCount">Items</span>
+      </div>
+      <div id="itemsContainer" class="items-list">
+        <div class="skel-card"></div>
+        <div class="skel-card"></div>
+        <div class="skel-card"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CLEAN 3-STEP NEW WORK VIEW ==================== -->
+    <section id="view-create" class="hidden">
+      <div class="sub-header">
+        <button class="nav-pill" type="button" onclick="cancelCreateView()">&lsaquo; Back</button>
+        <div class="sub-title-wrap">
+          <div class="sub-title">New Work</div>
+          <span class="ver-chip">v1</span>
+        </div>
+        <div style="width:62px;"></div>
+      </div>
+
+      <!-- STEP 1: WORK & LAND -->
+      <div class="panel panel-accent">
+        <div class="panel-label">
+          <span class="panel-label-bar">Work &amp; Land</span>
+          <span class="step-badge-num">Step 1</span>
+        </div>
+        <div class="field">
+          <label>Work Title <span class="req">*</span></label>
+          <input id="nTitle" type="text" placeholder="e.g. Phase 2 Master Plan Layout">
+        </div>
+        <div class="field">
+          <label>Work Scope <span class="req">*</span></label>
+          <select id="nScope" onchange="toggleOther('n')"></select>
+        </div>
+        <div class="field hidden" id="nOtherWrap">
+          <label>Other Scope Detail <span class="req">*</span></label>
+          <input id="nOtherScope" type="text" placeholder="Specify custom scope">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Project Name</label>
+            <input id="nProject" type="text" placeholder="Optional">
+          </div>
+          <div class="field">
+            <label>Land Ref / L-Map #</label>
+            <input id="nLocation" type="text" placeholder="Parcel / Sheet #">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Due Date</label>
+            <input id="nDueDate" type="date">
+          </div>
+          <div class="field">
+            <label>Priority</label>
+            <select id="nPriority"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: APPROVAL CHAIN (DESIGNER -> CHECKER -> APPROVER) -->
+      <div class="panel">
+        <div class="panel-label">
+          <span class="panel-label-bar">Flow Team</span>
+          <span class="step-badge-num">Step 2</span>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label>1. Designer</label>
+            <input id="nAssignedTo" type="text" list="dlAssigned" placeholder="Name">
+          </div>
+          <div class="field">
+            <label>2. Checker</label>
+            <input id="nChecker" type="text" list="dlCheckers" placeholder="Name">
+          </div>
+          <div class="field">
+            <label>3. Approver</label>
+            <input id="nApprover" type="text" list="dlApprovers" placeholder="Name">
+          </div>
+        </div>
+        <div class="field">
+          <label>Current Step</label>
+          <input id="nCurrentStep" type="text" placeholder="e.g. Drafting v1 layout">
+        </div>
+        <div class="field">
+          <label>Notes / Required Docs</label>
+          <textarea id="nNotes" rows="2" placeholder="Remarks or required files"></textarea>
+        </div>
+      </div>
+
+      <!-- OPTIONAL SUBMISSION FIELDS (AUTO-FILLED DEFAULTS, 1-TAP TO EXPAND) -->
+      <button type="button" class="more-toggle-btn" onclick="toggleCreateExtra()">
+        <span>Submission Info (Date, Proposed By, Status)</span>
+        <span id="createExtraArrow">+</span>
+      </button>
+
+      <div id="createExtraBox" class="panel hidden">
+        <div class="row-2">
+          <div class="field">
+            <label>Date Submitted</label>
+            <input id="nDateSubmitted" type="date">
+          </div>
+          <div class="field">
+            <label>Start Status</label>
+            <select id="nStatus"></select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Proposed By</label>
+            <input id="nProposedBy" type="text" list="dlProposed" placeholder="Team / Person">
+          </div>
+          <div class="field">
+            <label>Submitted By</label>
+            <input id="nSubmittedBy" type="text" list="dlSubmitted">
+          </div>
+        </div>
+        <div class="field">
+          <label>Submitted To</label>
+          <input id="nSubmittedTo" type="text" list="dlRecipient" placeholder="Recipient / Management">
+        </div>
+      </div>
+
+      <!-- STEP 3: FILES -->
+      <div class="panel">
+        <div class="panel-label">
+          <span class="panel-label-bar">Files</span>
+          <span class="step-badge-num">Step 3</span>
+        </div>
+        <button type="button" id="nUploadZone" class="upload-btn" onclick="openUploadSheet('create')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span id="nUploadLabel">+ Upload Map / Doc / GIS / CAD / L-Map</span>
+        </button>
+        <div class="hint-small">Over 12 MB? Save work first, then use <b>Folder</b> &amp; <b>Sync</b> inside Details.</div>
+        <div id="nUploadedList" class="uploaded-list hidden"></div>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn-secondary" onclick="cancelCreateView()">Cancel</button>
+        <button type="button" class="btn-primary" id="btnCreate" onclick="submitNewWork()">Add Work</button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CLEAN & CLEAR DETAIL VIEW ==================== -->
+    <section id="view-detail" class="hidden">
+      <div class="sub-header">
+        <button class="nav-pill" type="button" onclick="showView('home')">&lsaquo; Back</button>
+        <div class="sub-title-wrap">
+          <div class="sub-title" id="mWorkId">LW-2026-0001</div>
+          <span class="ver-chip" id="mVerBadge">v1</span>
+        </div>
+        <button class="nav-pill gold hidden" type="button" id="openEditBtn" onclick="openEditView()">Edit</button>
+      </div>
+
+      <!-- CARD 1: CLEAN OVERVIEW + 4-STAGE PROGRESS + NEXT-STEP BANNER -->
+      <div class="panel panel-accent">
+        <div class="detail-hero-top">
+          <div style="min-width:0;">
+            <div class="detail-title" id="dTitle"></div>
+            <div class="detail-scope" id="dScope"></div>
+          </div>
+          <span class="badge" id="dStatusBadge"></span>
+        </div>
+
+        <div class="progress-track">
+          <div class="p-step" id="stNode1">
+            <div class="p-dot" id="stDot1">1</div>
+            <div class="p-lbl">Process</div>
+          </div>
+          <div class="p-step" id="stNode2">
+            <div class="p-dot" id="stDot2">2</div>
+            <div class="p-lbl">Check</div>
+          </div>
+          <div class="p-step" id="stNode3">
+            <div class="p-dot" id="stDot3">3</div>
+            <div class="p-lbl">Approve</div>
+          </div>
+          <div class="p-step" id="stNode4">
+            <div class="p-dot" id="stDot4">4</div>
+            <div class="p-lbl">Finish</div>
+          </div>
+        </div>
+
+        <!-- Clear 1-Line "Who Has The Ball Next" Guide Banner -->
+        <div id="flowBanner" class="flow-banner"></div>
+
+        <!-- Clean 4-Cell Key Strip -->
+        <div class="quick-strip" id="detailQuickStrip"></div>
+      </div>
+
+      <!-- CARD 2: UNIFIED 3-TAB CARD (FILES | INFO | HISTORY) -->
+      <div class="panel">
+        <div class="ul-tabs">
+          <button type="button" class="ul-tab active" id="subtab-files" onclick="setSubTab('files')">
+            Files <span class="mini-cnt" id="fileCountBadge">0</span>
+          </button>
+          <button type="button" class="ul-tab" id="subtab-info" onclick="setSubTab('info')">
+            Info
+          </button>
+          <button type="button" class="ul-tab" id="subtab-history" onclick="setSubTab('history')">
+            History <span class="mini-cnt" id="revCountBadge">0</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: FILES -->
+        <div id="pane-files">
+          <div class="fcat-bar">
+            <div class="fcat-scroll" id="fcatFilterRow">
+              <button type="button" class="fcat-pill active" data-cat="All">All</button>
+              <button type="button" class="fcat-pill" data-cat="Map">Map</button>
+              <button type="button" class="fcat-pill" data-cat="Document">Doc</button>
+              <button type="button" class="fcat-pill" data-cat="GIS">GIS</button>
+              <button type="button" class="fcat-pill" data-cat="AutoCAD">CAD</button>
+              <button type="button" class="fcat-pill" data-cat="L-Map">L-Map</button>
+            </div>
+            <button type="button" class="latest-toggle" id="latestToggleBtn" onclick="toggleLatestOnly()">Latest</button>
+          </div>
+
+          <div id="mLinksPreview" class="link-pills hidden"></div>
+
+          <div id="mUploadWrap" class="file-toolbar">
+            <button type="button" id="mUploadZone" class="ft-btn primary" onclick="openUploadSheet('detail')">
+              <span>+ Upload</span>
+            </button>
+            <button type="button" id="mFolderBtn" class="ft-btn" onclick="openProjectFolder()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>Folder</span>
+            </button>
+            <button type="button" id="mSyncBtn" class="ft-btn" onclick="syncProjectFolder()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Sync</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: COMPLETE INFO -->
+        <div id="pane-info" class="hidden">
+          <div id="detailSpecBody"></div>
+        </div>
+
+        <!-- TAB 3: REVISION HISTORY -->
+        <div id="pane-history" class="hidden">
+          <div id="revisionTimeline" class="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. COMPLETE EDIT VIEW ==================== -->
+    <section id="view-edit" class="hidden">
+      <div class="sub-header">
+        <button class="nav-pill" type="button" onclick="showView('detail')">&lsaquo; Back</button>
+        <div class="sub-title-wrap">
+          <div class="sub-title" id="eWorkId">Edit Work</div>
+        </div>
+        <div style="width:62px;"></div>
+      </div>
+
+      <div class="panel panel-accent">
+        <div class="panel-label"><span class="panel-label-bar">Work &amp; Land Info</span></div>
+        <div class="field">
+          <label>Work Title <span class="req">*</span></label>
+          <input id="mTitle" type="text">
+        </div>
+        <div class="field">
+          <label>Work Scope</label>
+          <select id="mScope" onchange="toggleOther('m')"></select>
+        </div>
+        <div class="field hidden" id="mOtherWrap">
+          <label>Other Scope Detail <span class="req">*</span></label>
+          <input id="mOtherScope" type="text">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Project Name</label>
+            <input id="mProject" type="text">
+          </div>
+          <div class="field">
+            <label>Land Ref / L-Map #</label>
+            <input id="mLocation" type="text">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Status</label>
+            <select id="mStatus"></select>
+          </div>
+          <div class="field">
+            <label>Priority</label>
+            <select id="mPriority"></select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Date Submitted</label>
+            <input id="mDateSubmitted" type="date">
+          </div>
+          <div class="field">
+            <label>Due Date</label>
+            <input id="mDueDate" type="date">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label"><span class="panel-label-bar">Team &amp; Approval</span></div>
+        <div class="row-3">
+          <div class="field">
+            <label>1. Designer</label>
+            <input id="mAssignedTo" type="text" list="dlAssigned">
+          </div>
+          <div class="field">
+            <label>2. Checker</label>
+            <input id="mChecker" type="text" list="dlCheckers">
+          </div>
+          <div class="field">
+            <label>3. Approver</label>
+            <input id="mApprover" type="text" list="dlApprovers">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Proposed By</label>
+            <input id="mProposedBy" type="text" list="dlProposed">
+          </div>
+          <div class="field">
+            <label>Submitted By</label>
+            <input id="mSubmittedBy" type="text" list="dlSubmitted">
+          </div>
+        </div>
+        <div class="field">
+          <label>Submitted To</label>
+          <input id="mSubmittedTo" type="text" list="dlRecipient">
+        </div>
+        <div class="field">
+          <label>Current Step</label>
+          <input id="mCurrentStep" type="text">
+        </div>
+        <div class="field">
+          <label>Notes / Required Docs</label>
+          <textarea id="mNotes" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn-secondary" onclick="showView('detail')">Cancel</button>
+        <button type="button" class="btn-primary" id="btnSaveEdit" onclick="saveItemChanges()">Save Changes</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- STICKY BOTTOM WORKFLOW BAR -->
+  <div id="bottomActionBar" class="bottom-bar hidden">
+    <div class="bottom-bar-inner" id="bottomActionBtns"></div>
+  </div>
+
+  <!-- ACTION CONFIRMATION SHEET -->
+  <div id="actionSheet" class="sheet-backdrop hidden" onclick="if(event.target===this)closeActionSheet()">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div class="sheet-title" id="sheetTitle">Confirm Action</div>
+        <button type="button" class="sheet-close" onclick="closeActionSheet()">&times;</button>
+      </div>
+
+      <div class="field">
+        <label id="sheetCommentLabel">Comment (optional)</label>
+        <input id="wfComment" type="text" placeholder="Add a short note...">
+      </div>
+
+      <div class="field" id="wfFileWrap">
+        <input id="wfFileInput" type="file" class="hidden" onchange="handleWorkflowFileSelect(this.files)">
+        <button type="button" id="wfUploadZone" class="upload-btn" onclick="document.getElementById('wfFileInput').click()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span id="wfUploadLabel">Attach File (optional)</span>
+        </button>
+        <div id="wfUploadedFileBox" class="uploaded-list hidden"></div>
+      </div>
+
+      <div class="form-footer" style="margin-top:14px;">
+        <button type="button" class="btn-secondary" onclick="closeActionSheet()">Cancel</button>
+        <button type="button" class="bar-btn teal" id="sheetConfirmBtn" onclick="confirmWorkflowAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILE UPLOAD SHEET -->
+  <div id="uploadSheet" class="sheet-backdrop hidden" onclick="if(event.target===this)closeUploadSheet()">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div class="sheet-title">Upload Project File</div>
+        <button type="button" class="sheet-close" onclick="closeUploadSheet()">&times;</button>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Category</label>
+          <select id="uCategory" onchange="onUploadMetaChange()"></select>
+        </div>
+        <div class="field">
+          <label>Source</label>
+          <select id="uSource" onchange="onUploadMetaChange()"></select>
+        </div>
+      </div>
+
+      <div class="field hidden" id="uFromWrap">
+        <label>Received From (Team / Person)</label>
+        <input id="uReceivedFrom" type="text" placeholder="e.g. Survey Team / Mr. Dara">
+      </div>
+
+      <div class="field hidden" id="uCrsWrap">
+        <label>Coordinate System (CRS)</label>
+        <select id="uCrs"></select>
+      </div>
+
+      <div id="uShpWarn" class="warn-box hidden">
+        Tip: For GIS Shapefiles, upload a <b>.zip</b> bundle (.shp, .shx, .dbf, .prj) or <b>.gpkg</b> so layers open properly.
+      </div>
+
+      <input id="uFileInput" type="file" multiple class="hidden" onchange="handleSheetFileSelect(this.files)">
+      <div class="form-footer" style="margin-top:12px;">
+        <button type="button" class="btn-secondary" onclick="closeUploadSheet()">Cancel</button>
+        <button type="button" class="bar-btn teal" id="uPickBtn" onclick="document.getElementById('uFileInput').click()">Choose File &amp; Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKFLOW & FILE GUIDE SHEET (? BUTTON) -->
+  <div id="guideSheet" class="sheet-backdrop hidden" onclick="if(event.target===this)closeGuideSheet()">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div class="sheet-title">How Work Flow Works</div>
+        <button type="button" class="sheet-close" onclick="closeGuideSheet()">&times;</button>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">1</div>
+        <div class="guide-txt"><b>Process (v1):</b> Designer creates work, uploads Map/Doc/GIS/CAD/L-Map files, and taps <b>Submit for Check</b>.</div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">2</div>
+        <div class="guide-txt"><b>Check:</b> Checker reviews files and taps <b>Check OK</b> (moves to Approver) or <b>Adjust</b> (auto-bumps <b>v1 &rarr; v2</b> back to Designer).</div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">3</div>
+        <div class="guide-txt"><b>Approve:</b> Approver taps <b>Approve</b> or <b>Reject</b> (bumps to next version <b>v2 &rarr; v3</b> with comment logged in History).</div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">4</div>
+        <div class="guide-txt"><b>Finish &amp; Large Files:</b> Tap <b>Finish</b> when complete. For CAD/GIS files over <b>12 MB</b>, tap <b>Folder</b> to drop in Drive, then tap <b>Sync</b>.</div>
+      </div>
+      <div class="logout-row" id="guideSessionRow">
+        <span id="guideSessionInfo">Signed in</span>
+        <button type="button" class="text-btn accent" onclick="signOutSession()">Sign Out</button>
+      </div>
+      <div class="form-footer" style="margin-top:12px;">
+        <button type="button" class="btn-primary" onclick="closeGuideSheet()">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="dlProposed"></datalist>
+  <datalist id="dlSubmitted"></datalist>
+  <datalist id="dlRecipient"></datalist>
+  <datalist id="dlAssigned"></datalist>
+  <datalist id="dlCheckers"></datalist>
+  <datalist id="dlApprovers"></datalist>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // Optional: paste your Apps Script /exec URL here once so even bare URLs work on Google Sites without ?api=
+    const DEFAULT_API_URL = '';
+
+    function safeStorageGet(k) {
+      try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+    }
+    function safeStorageSet(k, v) {
+      try {
+        if (v) localStorage.setItem(k, v);
+        else localStorage.removeItem(k);
+      } catch (e) {}
+    }
+
+    const URL_PARAMS = new URLSearchParams(window.location.search);
+    let API_URL = (URL_PARAMS.get('api') || '').trim() || DEFAULT_API_URL.trim() || safeStorageGet('smd_api_url');
+    let AUTH_TOKEN = (URL_PARAMS.get('t') || '').trim() || safeStorageGet('smd_auth_token');
+
+    if (URL_PARAMS.get('api')) safeStorageSet('smd_api_url', API_URL);
+    if (URL_PARAMS.get('t')) safeStorageSet('smd_auth_token', AUTH_TOKEN);
+
+    function hasGasBridge() {
+      return Boolean(window.google && window.google.script && window.google.script.run);
+    }
+
+    function callApi(apiAction, bodyObj) {
+      if (hasGasBridge()) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(err));
+          if (apiAction === 'getInitialData') runner.apiGetInitialData(AUTH_TOKEN);
+          else if (apiAction === 'createItem') runner.apiCreateItem(AUTH_TOKEN, bodyObj.payload);
+          else if (apiAction === 'updateItem') runner.apiUpdateItem(AUTH_TOKEN, bodyObj.workId, bodyObj.updates);
+          else if (apiAction === 'workflowAction') runner.apiWorkflowAction(AUTH_TOKEN, bodyObj.workId, bodyObj.action, bodyObj.payload);
+          else if (apiAction === 'uploadFile') runner.apiUploadFile(AUTH_TOKEN, bodyObj.fileData);
+          else if (apiAction === 'getOrCreateProjectFolder') runner.apiGetOrCreateProjectFolder(AUTH_TOKEN, bodyObj.workId);
+          else if (apiAction === 'syncProjectFolder') runner.apiSyncProjectFolder(AUTH_TOKEN, bodyObj.workId);
+          else if (apiAction === 'deleteFileRecord') runner.apiDeleteFileRecord(AUTH_TOKEN, bodyObj.workId, bodyObj.fileId);
+          else if (apiAction === 'deleteAttachment') runner.apiDeleteAttachment(AUTH_TOKEN, bodyObj.workId, bodyObj.targetUrl);
+          else if (apiAction === 'exchangeLoginCode') runner.apiExchangeLoginCode(bodyObj.code);
+          else reject(new Error('Unknown API action'));
+        });
+      }
+
+      if (!API_URL) {
+        return Promise.reject(new Error('Missing Apps Script API URL (/exec).'));
+      }
+
+      const payload = Object.assign({ apiAction: apiAction, token: AUTH_TOKEN }, bodyObj || {});
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify(payload)
+      })
+        .then(resp => {
+          if (!resp.ok) throw new Error('Server error (HTTP ' + resp.status + ')');
+          return resp.text();
+        })
+        .then(txt => {
+          let data;
+          try {
+            data = JSON.parse(txt);
+          } catch (e) {
+            throw new Error('Backend returned non-JSON. Confirm Code.gs v3.3 is deployed with Who has access = Anyone.');
+          }
+          if (data && data.ok === false) {
+            throw new Error(data.error || 'Request failed');
+          }
+          return data;
+        });
+    }
+
+    function showAuthScreen(errMsg) {
+      document.getElementById('hdrUserName').textContent = 'Sign In Required';
+      document.getElementById('hdrUserRole').classList.add('hidden');
+      document.getElementById('authApiWrap').classList.toggle('hidden', Boolean(API_URL));
+      document.getElementById('authApiInput').value = API_URL || '';
+      const errBox = document.getElementById('authErrBox');
+      if (errMsg) {
+        errBox.textContent = errMsg;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.classList.add('hidden');
+      }
+      showView('auth');
+      setTimeout(() => {
+        const target = API_URL ? 'authCodeInput' : 'authApiInput';
+        const el = document.getElementById(target);
+        if (el) el.focus();
+      }, 60);
+    }
+
+    function submitLoginCode() {
+      const apiInput = document.getElementById('authApiInput').value.trim().split('?')[0];
+      if (!API_URL && apiInput) {
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(apiInput)) {
+          showAuthScreen('Paste a valid Apps Script URL ending in /exec.');
+          return;
+        }
+        API_URL = apiInput;
+        safeStorageSet('smd_api_url', API_URL);
+      }
+      if (!API_URL) {
+        showAuthScreen('Please enter your Apps Script /exec URL first.');
+        return;
+      }
+
+      const code = document.getElementById('authCodeInput').value.replace(/\D/g, '').trim();
+      if (code.length !== 6) {
+        showAuthScreen('Enter the 6-digit code from Telegram (/login).');
+        return;
+      }
+
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      document.getElementById('authErrBox').classList.add('hidden');
+
+      callApi('exchangeLoginCode', { code: code })
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          AUTH_TOKEN = res.token;
+          safeStorageSet('smd_auth_token', AUTH_TOKEN);
+          document.getElementById('authCodeInput').value = '';
+          showView('home');
+          loadData();
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          showAuthScreen(err.message);
+        });
+    }
+
+    function signOutSession() {
+      AUTH_TOKEN = '';
+      safeStorageSet('smd_auth_token', '');
+      closeGuideSheet();
+      showAuthScreen('Signed out. Send /login in Telegram to sign in again.');
+    }
+    const MAX_FILE_BYTES = 12 * 1024 * 1024;
+
+    const STATE = {
+      view: 'home',
+      subTab: 'files',
+      user: { fullName: '', role: '', canEdit: false, canUpload: false, canCheckRole: false, canApproveRole: false },
+      options: { scopes: [], statuses: [], priorities: [] },
+      suggestions: { proposedBy: [], submittedBy: [], submittedTo: [], assignedTo: [], checkers: [], approvers: [] },
+      items: [],
+      revisions: {},
+      files: {},
+      quickMode: 'all',
+      fileCatFilter: 'All',
+      latestFilesOnly: true,
+      uploadMode: 'detail',
+      editingId: null,
+      highlightId: null,
+      hasBottomActions: false,
+      newUploadedFiles: [],
+      wfUploadedFile: null,
+      pendingAction: null,
+      uploadingCount: 0,
+      wfUploading: false,
+      isSubmitting: false
+    };
+
+    const SCOPE_STYLES = {
+      'Master Plan Design':       { abbr: 'MP', bg: '#c3e8f0', fg: '#1f1b56' },
+      'Land Plan Design':         { abbr: 'LP', bg: '#f3e8ff', fg: '#6b21a8' },
+      'Land Adjustment':          { abbr: 'LA', bg: '#e6f5f9', fg: '#0a73b0' },
+      'Land Cutting':             { abbr: 'LC', bg: '#fce7f3', fg: '#be185d' },
+      'Land Proposed by Someone': { abbr: 'PR', bg: '#fff4ec', fg: '#c2410c' },
+      'Land Check':               { abbr: 'CK', bg: '#eaf7f0', fg: '#146c43' },
+      'L-Map':                    { abbr: 'LM', bg: '#d6f0f7', fg: '#0a73b0' },
+      'Other':                    { abbr: 'OT', bg: '#e8eff6', fg: '#2c3a58' }
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#1f1b56');
+        tg.setBackgroundColor('#f2f9fb');
+      } catch (e) {}
+      if (tg.BackButton) {
+        tg.BackButton.onClick(() => {
+          if (!document.getElementById('guideSheet').classList.contains('hidden')) {
+            closeGuideSheet();
+          } else if (!document.getElementById('uploadSheet').classList.contains('hidden')) {
+            closeUploadSheet();
+          } else if (!document.getElementById('actionSheet').classList.contains('hidden')) {
+            closeActionSheet();
+          } else if (STATE.view === 'edit') {
+            showView('detail');
+          } else if (STATE.view === 'create') {
+            cancelCreateView();
+          } else {
+            showView('home');
+          }
+        });
+      }
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      const u = String(url || '').trim();
+      return /^https?:\/\//i.test(u) ? u : '';
+    }
+
+    function fileExtLabel(name) {
+      const m = String(name || '').match(/\.([a-z0-9]{2,5})$/i);
+      return m ? m[1].toUpperCase() : 'FILE';
+    }
+
+    function getLocalDateStr(offsetDays) {
+      const d = new Date();
+      if (offsetDays) d.setDate(d.getDate() + offsetDays);
+      return d.getFullYear() + '-' +
+        String(d.getMonth() + 1).padStart(2, '0') + '-' +
+        String(d.getDate()).padStart(2, '0');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openGuideSheet() {
+      document.getElementById('guideSheet').classList.remove('hidden');
+    }
+
+    function closeGuideSheet() {
+      document.getElementById('guideSheet').classList.add('hidden');
+    }
+
+    function toggleCreateExtra() {
+      const box = document.getElementById('createExtraBox');
+      const isHidden = box.classList.toggle('hidden');
+      document.getElementById('createExtraArrow').textContent = isHidden ? '+' : '-';
+    }
+
+    function showView(name) {
+      STATE.view = name;
+      ['auth', 'home', 'create', 'detail', 'edit'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+      });
+      document.getElementById('homeTopActions').classList.toggle('hidden', name !== 'home');
+
+      const showBar = (name === 'detail' && STATE.hasBottomActions);
+      document.getElementById('bottomActionBar').classList.toggle('hidden', !showBar);
+      document.getElementById('appWrap').classList.toggle('has-bottom-bar', showBar);
+
+      if (tg && tg.BackButton) {
+        if (name === 'home') tg.BackButton.hide();
+        else tg.BackButton.show();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function setSubTab(tab) {
+      STATE.subTab = tab;
+      ['files', 'info', 'history'].forEach(t => {
+        document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('subtab-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function resetCreateForm() {
+      ['nTitle', 'nOtherScope', 'nProject', 'nLocation', 'nProposedBy', 'nSubmittedTo', 'nAssignedTo', 'nChecker', 'nApprover', 'nDueDate', 'nCurrentStep', 'nNotes']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('nSubmittedBy').value = STATE.user.fullName || '';
+      document.getElementById('nAssignedTo').value = STATE.user.fullName || '';
+      document.getElementById('nDateSubmitted').value = getLocalDateStr(0);
+      document.getElementById('nStatus').value = STATE.options.statuses.includes('In Processing') ? 'In Processing' : 'New';
+      document.getElementById('nPriority').value = 'Medium';
+      document.getElementById('createExtraBox').classList.add('hidden');
+      document.getElementById('createExtraArrow').textContent = '+';
+      STATE.newUploadedFiles = [];
+      renderNewUploadedList();
+      updateCreateBtnState();
+    }
+
+    function openCreateView() {
+      if (!STATE.user.canEdit) return showToast('Only Designer or Admin can add work.');
+      if (!document.getElementById('nDateSubmitted').value) {
+        document.getElementById('nDateSubmitted').value = getLocalDateStr(0);
+      }
+      if (!document.getElementById('nSubmittedBy').value) {
+        document.getElementById('nSubmittedBy').value = STATE.user.fullName || '';
+      }
+      if (!document.getElementById('nAssignedTo').value) {
+        document.getElementById('nAssignedTo').value = STATE.user.fullName || '';
+      }
+      toggleOther('n');
+      showView('create');
+      setTimeout(() => document.getElementById('nTitle').focus(), 50);
+    }
+
+    function cancelCreateView() {
+      if (STATE.uploadingCount > 0) return showToast('Waiting for file upload...');
+      resetCreateForm();
+      showView('home');
+    }
+
+    function openEditView() {
+      if (!STATE.user.canEdit) return;
+      const it = STATE.items.find(x => x.workId === STATE.editingId);
+      if (!it) return;
+
+      document.getElementById('eWorkId').textContent = 'Edit ' + it.workId;
+      document.getElementById('mTitle').value = it.title;
+      document.getElementById('mScope').value = it.scope;
+      document.getElementById('mOtherScope').value = it.otherScope;
+      toggleOther('m');
+      document.getElementById('mStatus').value = it.status;
+      document.getElementById('mChecker').value = it.checker || '';
+      document.getElementById('mApprover').value = it.approver || '';
+      document.getElementById('mPriority').value = it.priority || 'Medium';
+      document.getElementById('mDateSubmitted').value = it.dateSubmitted || '';
+      document.getElementById('mDueDate').value = it.dueDate || '';
+      document.getElementById('mCurrentStep').value = it.currentStep || '';
+      document.getElementById('mProject').value = it.project || '';
+      document.getElementById('mLocation').value = it.location || '';
+      document.getElementById('mProposedBy').value = it.proposedBy || '';
+      document.getElementById('mSubmittedBy').value = it.submittedBy || '';
+      document.getElementById('mSubmittedTo').value = it.submittedTo || '';
+      document.getElementById('mAssignedTo').value = it.assignedTo || '';
+      document.getElementById('mNotes').value = it.notes || '';
+
+      showView('edit');
+    }
+
+    function toggleFilters() {
+      document.getElementById('filtersDrawer').classList.toggle('hidden');
+    }
+
+    function onSearchInput() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      renderList();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderList();
+    }
+
+    /* ==================== EVENT DELEGATION ==================== */
+    function activateCard(card) {
+      if (!card) return;
+      if (card.dataset.pending === '1') {
+        showToast('Saving...');
+        return;
+      }
+      if (card.dataset.wid) openDetail(card.dataset.wid);
+    }
+
+    document.getElementById('itemsContainer').addEventListener('click', function (e) {
+      activateCard(e.target.closest('.work-card'));
+    });
+
+    document.getElementById('itemsContainer').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.work-card');
+        if (card) {
+          e.preventDefault();
+          activateCard(card);
+        }
+      }
+    });
+
+    document.getElementById('nUploadedList').addEventListener('click', function (e) {
+      const btn = e.target.closest('.file-rm-btn');
+      if (btn && btn.dataset.slot) removeNewUploadedFile(btn.dataset.slot);
+    });
+
+    document.getElementById('fcatFilterRow').addEventListener('click', function (e) {
+      const pill = e.target.closest('.fcat-pill');
+      if (!pill || !pill.dataset.cat) return;
+      STATE.fileCatFilter = pill.dataset.cat;
+      document.querySelectorAll('#fcatFilterRow .fcat-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.cat === STATE.fileCatFilter);
+      });
+      renderCurrentWorkFiles();
+    });
+
+    document.getElementById('mLinksPreview').addEventListener('click', function (e) {
+      const btn = e.target.closest('.file-rm-btn');
+      if (!btn) return;
+      if (btn.dataset.fid) deleteFileRecord(btn.dataset.fid);
+      else if (btn.dataset.url) deleteSavedAttachment(btn.dataset.url);
+    });
+
+    document.getElementById('bottomActionBtns').addEventListener('click', function (e) {
+      const btn = e.target.closest('.bar-btn');
+      if (!btn || !btn.dataset.action) return;
+      openActionSheet(btn.dataset.action, btn.dataset.title, btn.dataset.cls, btn.dataset.req === '1');
+    });
+
+    /* ==================== FILE UPLOAD & DRIVE SYNC ==================== */
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function uploadOneToDrive(file, opts) {
+      return new Promise((resolve, reject) => {
+        if (file.size > MAX_FILE_BYTES) {
+          return reject(new Error(file.name + ' is over 12 MB. Use "Folder" to drop into Drive, then tap "Sync".'));
+        }
+        readFileAsBase64(file).then(dataUrl => {
+          callApi('uploadFile', {
+            fileData: {
+              fileName: file.name,
+              mimeType: file.type || 'application/octet-stream',
+              base64Data: dataUrl,
+              workId: opts.workId || '',
+              version: opts.version || '',
+              category: opts.category || 'Document',
+              source: opts.source || 'Internal',
+              receivedFrom: opts.receivedFrom || '',
+              crsZone: opts.crsZone || 'Local / N/A',
+              autoAttach: opts.autoAttach !== false
+            }
+          }).then(resolve).catch(reject);
+        }).catch(reject);
+      });
+    }
+
+    function openUploadSheet(mode) {
+      if (!STATE.user.canUpload) return showToast('Viewer role cannot upload.');
+      STATE.uploadMode = mode;
+      document.getElementById('uReceivedFrom').value = '';
+      document.getElementById('uShpWarn').classList.add('hidden');
+      const pickBtn = document.getElementById('uPickBtn');
+      pickBtn.disabled = false;
+      pickBtn.textContent = 'Choose File & Upload';
+      onUploadMetaChange();
+      document.getElementById('uploadSheet').classList.remove('hidden');
+    }
+
+    function closeUploadSheet() {
+      if (STATE.uploadingCount > 0) return showToast('Uploading...');
+      document.getElementById('uploadSheet').classList.add('hidden');
+    }
+
+    function onUploadMetaChange() {
+      const cat = document.getElementById('uCategory').value;
+      const src = document.getElementById('uSource').value;
+      document.getElementById('uFromWrap').classList.toggle('hidden', src === 'Internal');
+      document.getElementById('uCrsWrap').classList.toggle('hidden', !(cat === 'GIS' || cat === 'AutoCAD' || cat === 'L-Map'));
+      document.getElementById('uShpWarn').classList.toggle('hidden', cat !== 'GIS');
+    }
+
+    function handleSheetFileSelect(fileList) {
+      if (!fileList || !fileList.length) return;
+      const files = Array.from(fileList);
+      document.getElementById('uFileInput').value = '';
+
+      if (files.some(f => /\.shp$/i.test(f.name))) {
+        showToast('Tip: Zip .shp with .shx/.dbf/.prj or use .gpkg');
+      }
+
+      const category = document.getElementById('uCategory').value || 'Document';
+      const source = document.getElementById('uSource').value || 'Internal';
+      const receivedFrom = document.getElementById('uReceivedFrom').value.trim();
+      const crsZone = (category === 'GIS' || category === 'AutoCAD' || category === 'L-Map')
+        ? (document.getElementById('uCrs').value || 'WGS84 UTM 48N')
+        : 'Local / N/A';
+
+      document.getElementById('uploadSheet').classList.add('hidden');
+
+      if (STATE.uploadMode === 'create') {
+        files.forEach(file => {
+          const slotId = 'up_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          STATE.newUploadedFiles.push({
+            id: slotId,
+            fileName: file.name,
+            category: category,
+            source: source,
+            receivedFrom: receivedFrom,
+            crsZone: crsZone,
+            loading: true,
+            url: ''
+          });
+          STATE.uploadingCount++;
+          renderNewUploadedList();
+          updateCreateBtnState();
+
+          uploadOneToDrive(file, {
+            version: source === 'Internal' ? 'v1' : 'EXT-v1',
+            category: category,
+            source: source,
+            receivedFrom: receivedFrom,
+            crsZone: crsZone,
+            autoAttach: false
+          })
+            .then(res => {
+              const item = STATE.newUploadedFiles.find(x => x.id === slotId);
+              if (item) {
+                item.loading = false;
+                item.driveFileId = res.driveFileId;
+                item.url = safeUrl(res.viewUrl);
+                item.viewUrl = safeUrl(res.viewUrl);
+                item.downloadUrl = safeUrl(res.downloadUrl);
+                item.sizeMb = res.sizeMb;
+                item.sizeKb = res.sizeKb;
+                item.version = res.version;
+              }
+              STATE.uploadingCount = Math.max(0, STATE.uploadingCount - 1);
+              renderNewUploadedList();
+              updateCreateBtnState();
+              showToast('Uploaded ' + res.fileName);
+            })
+            .catch(err => {
+              STATE.newUploadedFiles = STATE.newUploadedFiles.filter(x => x.id !== slotId);
+              STATE.uploadingCount = Math.max(0, STATE.uploadingCount - 1);
+              renderNewUploadedList();
+              updateCreateBtnState();
+              showToast(err.message);
+            });
+        });
+        return;
+      }
+
+      const it = STATE.items.find(x => x.workId === STATE.editingId);
+      if (!it) return;
+
+      const btn = document.getElementById('mUploadZone');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+
+      let remaining = files.length;
+      files.forEach(file => {
+        uploadOneToDrive(file, {
+          workId: it.workId,
+          version: source === 'Internal' ? (it.currentVersion || 'v1') : '',
+          category: category,
+          source: source,
+          receivedFrom: receivedFrom,
+          crsZone: crsZone,
+          autoAttach: true
+        })
+          .then(res => {
+            if (res.projectFolderUrl) {
+              it.projectFolderUrl = res.projectFolderUrl;
+              renderDetailSpecBody(it);
+            }
+            if (res.workFiles) STATE.files[it.workId] = res.workFiles;
+            renderCurrentWorkFiles();
+            renderList();
+            showToast('Saved ' + res.fileName + ' (' + res.category + ')');
+          })
+          .catch(err => {
+            showToast(err.message);
+          })
+          .finally(() => {
+            remaining--;
+            if (remaining <= 0) {
+              btn.disabled = false;
+              btn.textContent = '+ Upload';
+            }
+          });
+      });
+    }
+
+    function openProjectFolder() {
+      const it = STATE.items.find(x => x.workId === STATE.editingId);
+      if (!it) return;
+      const existing = safeUrl(it.projectFolderUrl);
+      if (existing) {
+        window.open(existing, '_blank', 'noopener');
+        return;
+      }
+      const btn = document.getElementById('mFolderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Opening...';
+      callApi('getOrCreateProjectFolder', { workId: it.workId })
+        .then(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Folder</span>';
+          if (res.folderUrl) {
+            it.projectFolderUrl = res.folderUrl;
+            renderDetailSpecBody(it);
+            window.open(res.folderUrl, '_blank', 'noopener');
+            showToast('Project folders ready in Drive');
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Folder</span>';
+          showToast('Error: ' + err.message);
+        });
+    }
+
+    function syncProjectFolder() {
+      const it = STATE.items.find(x => x.workId === STATE.editingId);
+      if (!it) return;
+      const btn = document.getElementById('mSyncBtn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      callApi('syncProjectFolder', { workId: it.workId })
+        .then(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Sync</span>';
+          if (res.folderUrl) {
+            it.projectFolderUrl = res.folderUrl;
+            renderDetailSpecBody(it);
+          }
+          if (res.workFiles) STATE.files[it.workId] = res.workFiles;
+          renderCurrentWorkFiles();
+          renderList();
+          showToast(res.addedCount > 0 ? ('Synced ' + res.addedCount + ' new file(s)') : 'All folder files up to date');
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Sync</span>';
+          showToast('Sync error: ' + err.message);
+        });
+    }
+
+    function toggleLatestOnly() {
+      STATE.latestFilesOnly = !STATE.latestFilesOnly;
+      const btn = document.getElementById('latestToggleBtn');
+      btn.textContent = STATE.latestFilesOnly ? 'Latest' : 'All Ver';
+      btn.classList.toggle('all-mode', !STATE.latestFilesOnly);
+      renderCurrentWorkFiles();
+    }
+
+    function removeNewUploadedFile(slotId) {
+      STATE.newUploadedFiles = STATE.newUploadedFiles.filter(x => x.id !== slotId);
+      renderNewUploadedList();
+    }
+
+    function renderNewUploadedList() {
+      const box = document.getElementById('nUploadedList');
+      const zone = document.getElementById('nUploadZone');
+      zone.classList.toggle('uploading', STATE.uploadingCount > 0);
+      document.getElementById('nUploadLabel').textContent = STATE.uploadingCount > 0
+        ? 'Uploading...'
+        : '+ Upload Map / Doc / GIS / CAD / L-Map';
+
+      if (!STATE.newUploadedFiles.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = STATE.newUploadedFiles.map(f => {
+        const href = safeUrl(f.url);
+        return '<div class="file-chip ' + (f.loading ? 'loading' : '') + '">' +
+          '<div class="file-chip-left">' +
+            '<span class="file-ext">' + esc(f.category || fileExtLabel(f.fileName)) + '</span>' +
+            '<div class="file-meta">' +
+              (href
+                ? '<a class="file-name" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(f.fileName) + ' &nearr;</a>'
+                : '<span class="file-name">' + esc(f.fileName) + '</span>') +
+              '<div class="file-status">' + (f.loading ? 'Uploading...' : (esc(f.source) + ' &middot; ' + (f.sizeMb || '0.01') + ' MB')) + '</div>' +
+            '</div>' +
+          '</div>' +
+          (!f.loading ? '<button type="button" class="file-rm-btn" data-slot="' + esc(f.id) + '" title="Remove">&times;</button>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    function updateCreateBtnState() {
+      const btn = document.getElementById('btnCreate');
+      btn.disabled = STATE.uploadingCount > 0 || STATE.isSubmitting;
+      btn.textContent = STATE.uploadingCount > 0 ? 'Uploading...' : 'Add Work';
+    }
+
+    function handleWorkflowFileSelect(fileList) {
+      if (!fileList || !fileList.length) return;
+      const file = fileList[0];
+      document.getElementById('wfFileInput').value = '';
+      const it = STATE.items.find(x => x.workId === STATE.editingId);
+      if (!it) return;
+
+      const zone = document.getElementById('wfUploadZone');
+      const confirmBtn = document.getElementById('sheetConfirmBtn');
+      STATE.wfUploading = true;
+      confirmBtn.disabled = true;
+      zone.classList.add('uploading');
+      document.getElementById('wfUploadLabel').textContent = 'Uploading...';
+
+      const guessCat = /\.(dwg|dxf)$/i.test(file.name) ? 'AutoCAD'
+        : /\.(zip|gpkg|kml|kmz|geojson|tif|tiff|shp)$/i.test(file.name) ? 'GIS'
+        : /\.(jpg|jpeg|png|webp)$/i.test(file.name) ? 'Map' : 'Document';
+
+      uploadOneToDrive(file, {
+        workId: it.workId,
+        version: it.currentVersion || 'v1',
+        category: guessCat,
+        source: 'Internal',
+        autoAttach: true
+      })
+        .then(res => {
+          STATE.wfUploadedFile = res;
+          if (res.workFiles) STATE.files[it.workId] = res.workFiles;
+          renderWfUploadedBox();
+          renderCurrentWorkFiles();
+          showToast('Uploaded ' + res.fileName);
+        })
+        .catch(err => {
+          showToast(err.message);
+        })
+        .finally(() => {
+          STATE.wfUploading = false;
+          confirmBtn.disabled = false;
+          zone.classList.remove('uploading');
+          document.getElementById('wfUploadLabel').textContent = 'Attach File (optional)';
+        });
+    }
+
+    function clearWfUploadedFile() {
+      STATE.wfUploadedFile = null;
+      renderWfUploadedBox();
+    }
+
+    function renderWfUploadedBox() {
+      const box = document.getElementById('wfUploadedFileBox');
+      const f = STATE.wfUploadedFile;
+      if (!f) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const href = safeUrl(f.url);
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="file-chip">' +
+        '<div class="file-chip-left">' +
+          '<span class="file-ext">' + esc(f.category || fileExtLabel(f.fileName)) + '</span>' +
+          '<div class="file-meta">' +
+            (href
+              ? '<a class="file-name" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(f.fileName) + ' &nearr;</a>'
+              : '<span class="file-name">' + esc(f.fileName) + '</span>') +
+            '<div class="file-status">Saved to ' + esc(f.category) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="file-rm-btn" onclick="clearWfUploadedFile()" title="Remove">&times;</button>' +
+      '</div>';
+    }
+
+    function deleteFileRecord(fileId) {
+      const workId = STATE.editingId;
+      if (!workId || !STATE.user.canEdit) return;
+      if (!confirm('Remove this file from the tracker? (Original file stays in Google Drive.)')) return;
+
+      const prev = STATE.files[workId] || [];
+      STATE.files[workId] = prev.filter(f => f.fileId !== fileId);
+      renderCurrentWorkFiles();
+      renderList();
+
+      callApi('deleteFileRecord', { workId: workId, fileId: fileId })
+        .then(res => {
+          STATE.files[workId] = res.workFiles || [];
+          renderCurrentWorkFiles();
+          renderList();
+          showToast('File removed from list');
+        })
+        .catch(err => {
+          STATE.files[workId] = prev;
+          renderCurrentWorkFiles();
+          renderList();
+          showToast('Remove failed: ' + err.message);
+        });
+    }
+
+    function deleteSavedAttachment(targetUrl) {
+      const workId = STATE.editingId;
+      const it = STATE.items.find(x => x.workId === workId);
+      if (!it || !STATE.user.canEdit) return;
+      if (!confirm('Remove this file link from the work item?')) return;
+
+      const prev = it.attachments;
+      const nextLines = String(prev || '').split('\n').filter(l => l.trim() && l.indexOf(targetUrl) === -1);
+      it.attachments = nextLines.join('\n');
+      renderCurrentWorkFiles();
+      renderList();
+
+      callApi('deleteAttachment', { workId: workId, targetUrl: targetUrl })
+        .then(res => {
+          it.attachments = res.attachments;
+          renderCurrentWorkFiles();
+          renderList();
+          showToast('Link removed');
+        })
+        .catch(err => {
+          it.attachments = prev;
+          renderCurrentWorkFiles();
+          renderList();
+          showToast('Remove failed: ' + err.message);
+        });
+    }
+
+    /* ==================== DATA & FILTERS ==================== */
+    function loadData() {
+      if (!hasGasBridge() && (!AUTH_TOKEN || !API_URL)) {
+        showAuthScreen('');
+        return;
+      }
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spinning');
+      callApi('getInitialData', {})
+        .then(data => {
+          btn.classList.remove('spinning');
+          if (STATE.view === 'auth') showView('home');
+          onDataLoaded(data);
+        })
+        .catch(err => {
+          btn.classList.remove('spinning');
+          const msg = err && err.message ? err.message : String(err);
+          if (/expired|unauthorized/i.test(msg) && !hasGasBridge()) {
+            AUTH_TOKEN = '';
+            safeStorageSet('smd_auth_token', '');
+            showAuthScreen(msg);
+          } else {
+            showToast('Error: ' + msg);
+          }
+        });
+    }
+
+    function onDataLoaded(data) {
+      STATE.user = data.user;
+      document.getElementById('hdrUserName').textContent = STATE.user.fullName || 'User';
+      const roleEl = document.getElementById('hdrUserRole');
+      roleEl.textContent = STATE.user.role || '';
+      roleEl.classList.toggle('hidden', !STATE.user.role);
+      document.getElementById('guideSessionInfo').textContent = (STATE.user.fullName || 'User') + ' (' + (STATE.user.role || '') + ')';
+      STATE.options = data.options;
+      STATE.suggestions = data.suggestions || {};
+      STATE.items = data.items || [];
+      STATE.revisions = data.revisions || {};
+      STATE.files = data.files || {};
+
+      document.getElementById('openCreateBtn').classList.toggle('hidden', !STATE.user.canEdit);
+
+      fillSelect('uCategory', data.options.fileCategories || ['Map', 'Document', 'GIS', 'AutoCAD', 'L-Map']);
+      fillSelect('uSource', data.options.fileSources || ['Internal', 'Other Team', 'External']);
+      fillSelect('uCrs', data.options.crsZones || ['WGS84 UTM 48N', 'Indian 1960 UTM 48N', 'WGS84 Geographic', 'Local / N/A']);
+
+      fillSelect('fScope', data.options.scopes, 'All Scopes');
+      fillSelect('fStatus', data.options.statuses, 'All Statuses');
+      refreshDirectories();
+
+      fillSelect('nScope', data.options.scopes);
+      fillSelect('nStatus', data.options.statuses);
+      fillSelect('nPriority', data.options.priorities);
+      document.getElementById('nStatus').value = data.options.statuses.includes('In Processing') ? 'In Processing' : 'New';
+      document.getElementById('nPriority').value = 'Medium';
+      if (!document.getElementById('nDateSubmitted').value) {
+        document.getElementById('nDateSubmitted').value = getLocalDateStr(0);
+      }
+      if (!document.getElementById('nSubmittedBy').value) {
+        document.getElementById('nSubmittedBy').value = STATE.user.fullName;
+      }
+      if (!document.getElementById('nAssignedTo').value) {
+        document.getElementById('nAssignedTo').value = STATE.user.fullName;
+      }
+
+      fillSelect('mScope', data.options.scopes);
+      fillSelect('mStatus', data.options.statuses);
+      fillSelect('mPriority', data.options.priorities);
+
+      updateCountsUI();
+      renderList();
+
+      if (STATE.view === 'detail' && STATE.editingId) {
+        const exists = STATE.items.some(x => x.workId === STATE.editingId);
+        if (exists) openDetail(STATE.editingId);
+        else showView('home');
+      }
+    }
+
+    function refreshDirectories() {
+      const checkers = new Set(STATE.suggestions.checkers || []);
+      const approvers = new Set(STATE.suggestions.approvers || []);
+      const assigned = new Set(STATE.suggestions.assignedTo || []);
+      const proposed = new Set(STATE.suggestions.proposedBy || []);
+      const submitted = new Set(STATE.suggestions.submittedBy || []);
+      const recipient = new Set(STATE.suggestions.submittedTo || []);
+
+      STATE.items.forEach(it => {
+        if (it.checker) checkers.add(it.checker);
+        if (it.approver) approvers.add(it.approver);
+        if (it.assignedTo) assigned.add(it.assignedTo);
+        if (it.proposedBy) proposed.add(it.proposedBy);
+        if (it.submittedBy) submitted.add(it.submittedBy);
+        if (it.submittedTo) recipient.add(it.submittedTo);
+      });
+
+      fillSelect('fChecker', Array.from(checkers).sort(), 'All Checkers');
+      fillSelect('fApprover', Array.from(approvers).sort(), 'All Approvers');
+
+      fillDatalist('dlCheckers', Array.from(checkers).sort());
+      fillDatalist('dlApprovers', Array.from(approvers).sort());
+      fillDatalist('dlProposed', Array.from(proposed).sort());
+      fillDatalist('dlSubmitted', Array.from(submitted).sort());
+      fillDatalist('dlRecipient', Array.from(recipient).sort());
+      fillDatalist('dlAssigned', Array.from(assigned).sort());
+    }
+
+    function fillSelect(id, arr, firstLabel) {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = (firstLabel ? '<option value="">' + esc(firstLabel) + '</option>' : '') +
+        (arr || []).map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
+      if (prev) sel.value = prev;
+    }
+
+    function fillDatalist(id, arr) {
+      document.getElementById(id).innerHTML = (arr || []).map(v => '<option value="' + esc(v) + '">').join('');
+    }
+
+    function toggleOther(prefix) {
+      const val = document.getElementById(prefix + 'Scope').value;
+      document.getElementById(prefix + 'OtherWrap').classList.toggle('hidden', val !== 'Other');
+    }
+
+    function isProcessStatus(st) {
+      return st === 'New' || st === 'In Processing' || st === 'Adjusting' || st === 'On Hold';
+    }
+
+    function isDoneStatus(st) {
+      return st === 'Finished' || st === 'Completed' || st === 'Approved' || st === 'Submitted (External)';
+    }
+
+    function isClosedStatus(st) {
+      return st === 'Finished' || st === 'Completed' || st === 'Cancelled';
+    }
+
+    function needsMyAction(it) {
+      if (isClosedStatus(it.status)) return false;
+      const role = STATE.user.role;
+      const me = (STATE.user.fullName || '').toLowerCase();
+      if (role === 'Checker') return it.status === 'Submitted for Check' && (!it.checker || it.checker.toLowerCase() === me);
+      if (role === 'Approver') return it.status === 'Pending Approval' && (!it.approver || it.approver.toLowerCase() === me);
+      if (role === 'Designer') {
+        const mine = (!it.assignedTo || it.assignedTo.toLowerCase() === me) || (it.submittedBy && it.submittedBy.toLowerCase() === me);
+        return mine && (it.status === 'New' || it.status === 'In Processing' || it.status === 'Adjusting');
+      }
+      if (role === 'Admin') {
+        return it.status === 'Submitted for Check' || it.status === 'Pending Approval' || it.status === 'Adjusting' || it.isOverdue;
+      }
+      return false;
+    }
+
+    function updateCountsUI() {
+      const today = getLocalDateStr(0);
+      let my = 0, proc = 0, checking = 0, approval = 0, overdue = 0, done = 0;
+
+      STATE.items.forEach(it => {
+        it.isOverdue = !isClosedStatus(it.status) && Boolean(it.dueDate) && it.dueDate < today;
+        if (needsMyAction(it)) my++;
+        if (isProcessStatus(it.status)) proc++;
+        if (it.status === 'Submitted for Check') checking++;
+        if (it.status === 'Pending Approval') approval++;
+        if (it.isOverdue) overdue++;
+        if (isDoneStatus(it.status)) done++;
+      });
+
+      document.getElementById('cnt-all').textContent = STATE.items.length;
+      document.getElementById('cnt-my').textContent = my;
+      document.getElementById('cnt-process').textContent = proc;
+      document.getElementById('cnt-checking').textContent = checking;
+      document.getElementById('cnt-approval').textContent = approval;
+      document.getElementById('cnt-overdue').textContent = overdue;
+      document.getElementById('cnt-done').textContent = done;
+    }
+
+    function setQuickMode(mode) {
+      STATE.quickMode = mode;
+      ['all', 'my', 'process', 'checking', 'approval', 'overdue', 'done'].forEach(m => {
+        const el = document.getElementById('tab-' + m);
+        if (el) el.classList.toggle('active', m === mode);
+      });
+      renderList();
+    }
+
+    function resetFilters() {
+      clearSearch();
+      ['fScope', 'fStatus', 'fChecker', 'fApprover'].forEach(id => { document.getElementById(id).value = ''; });
+      setQuickMode('all');
+    }
+
+    function getScopeStyle(scope) {
+      if (SCOPE_STYLES[scope]) return SCOPE_STYLES[scope];
+      return { abbr: String(scope || 'LW').trim().slice(0, 2).toUpperCase(), bg: '#e6f5f9', fg: '#214080' };
+    }
+
+    function statusBadgeClass(st) {
+      if (st === 'Submitted for Check') return 'Check';
+      if (st === 'Pending Approval') return 'Approval';
+      if (st === 'Adjusting') return 'Adjusting';
+      if (st === 'Approved') return 'Approved';
+      if (st === 'Finished' || st === 'Completed') return 'Finished';
+      if (st === 'Submitted (External)') return 'External';
+      if (st === 'On Hold' || st === 'Cancelled') return 'Muted';
+      return '';
+    }
+
+    function isRevisedVer(v) {
+      const m = String(v || 'v1').match(/(\d+)/);
+      return m && parseInt(m[1], 10) > 1;
+    }
+
+    function buildMiniFlowHtml(status) {
+      const segs = ['', '', '', ''];
+      if (status === 'Adjusting') {
+        segs[0] = 'adj';
+      } else if (status === 'New' || status === 'In Processing' || status === 'On Hold') {
+        segs[0] = 'cur';
+      } else if (status === 'Submitted for Check') {
+        segs[0] = 'done'; segs[1] = 'cur';
+      } else if (status === 'Pending Approval') {
+        segs[0] = 'done'; segs[1] = 'done'; segs[2] = 'cur';
+      } else if (status === 'Approved' || status === 'Submitted (External)') {
+        segs[0] = 'done'; segs[1] = 'done'; segs[2] = 'done'; segs[3] = 'cur';
+      } else if (status === 'Finished' || status === 'Completed') {
+        segs[0] = 'done'; segs[1] = 'done'; segs[2] = 'done'; segs[3] = 'done';
+      }
+      return '<div class="mini-flow">' + segs.map(c => '<div class="mf-seg ' + c + '"></div>').join('') + '</div>';
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const fScope = document.getElementById('fScope').value;
+      const fStatus = document.getElementById('fStatus').value;
+      const fChecker = document.getElementById('fChecker').value;
+      const fApprover = document.getElementById('fApprover').value;
+
+      document.getElementById('filterToggleBtn').classList.toggle('has-filters', Boolean(fScope || fStatus || fChecker || fApprover));
+
+      const filtered = STATE.items.filter(it => {
+        if (fScope && it.scope !== fScope) return false;
+        if (fStatus && it.status !== fStatus) return false;
+        if (fChecker && it.checker !== fChecker) return false;
+        if (fApprover && it.approver !== fApprover) return false;
+
+        if (STATE.quickMode === 'my' && !needsMyAction(it)) return false;
+        if (STATE.quickMode === 'process' && !isProcessStatus(it.status)) return false;
+        if (STATE.quickMode === 'checking' && it.status !== 'Submitted for Check') return false;
+        if (STATE.quickMode === 'approval' && it.status !== 'Pending Approval') return false;
+        if (STATE.quickMode === 'overdue' && !it.isOverdue) return false;
+        if (STATE.quickMode === 'done' && !isDoneStatus(it.status)) return false;
+
+        if (q) {
+          const hay = [it.workId, it.title, it.scope, it.otherScope, it.currentVersion, it.project, it.location, it.checker, it.approver, it.assignedTo, it.submittedBy, it.proposedBy, it.submittedTo, it.currentStep, it.notes]
+            .join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('listCount').textContent = filtered.length + ' item' + (filtered.length === 1 ? '' : 's');
+      const box = document.getElementById('itemsContainer');
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="empty-state">No items in this view.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(it => {
+        const sc = getScopeStyle(it.scope);
+        const ver = it.currentVersion || 'v1';
+        const regFiles = (STATE.files[it.workId] || []).filter(f => f.fileStatus !== 'Superseded').length;
+        const legacyCount = it.attachments ? it.attachments.split('\n').filter(Boolean).length : 0;
+        const linkCount = regFiles + legacyCount;
+        const isHighlighted = STATE.highlightId && (it.workId === STATE.highlightId || it._tempId === STATE.highlightId);
+        const cardCls = 'work-card' +
+          (it.isOverdue ? ' overdue' : '') +
+          (isHighlighted ? ' just-added' : '') +
+          (it._pending ? ' pending-save' : '');
+
+        const foot = [];
+        if (it.isOverdue) foot.push('<span class="badge Overdue">Overdue</span>');
+        if (it.priority === 'Urgent' || it.priority === 'High') foot.push('<span class="badge ' + esc(it.priority) + '">' + esc(it.priority) + '</span>');
+        if (it.dueDate) foot.push('<span class="' + (it.isOverdue ? 'overdue-txt' : '') + '">Due ' + esc(it.dueDate) + '</span>');
+        if (linkCount) foot.push('<span class="link-txt">' + linkCount + ' file' + (linkCount > 1 ? 's' : '') + '</span>');
+
+        return '<div class="' + cardCls + '" role="button" tabindex="0" data-wid="' + esc(it.workId) + '" data-pending="' + (it._pending ? '1' : '0') + '">' +
+          '<div class="scope-dot" style="background:' + sc.bg + ';color:' + sc.fg + ';">' + esc(sc.abbr) + '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-top">' +
+              '<div class="card-title">' + esc(it.title) + '</div>' +
+              (it._pending
+                ? '<span class="badge saving">Saving</span>'
+                : '<span class="badge ' + statusBadgeClass(it.status) + '">' + esc(it.status) + '</span>') +
+            '</div>' +
+            '<div class="card-sub">' +
+              '<span class="ver-chip ' + (isRevisedVer(ver) ? 'revised' : '') + '">' + esc(ver) + '</span>' +
+              '<span>' + esc(it._pending ? 'Saving...' : it.workId) + ' &middot; ' + esc(it.scope) + (it.location ? (' &middot; ' + esc(it.location)) : '') + '</span>' +
+            '</div>' +
+            buildMiniFlowHtml(it.status) +
+            '<div class="card-foot-row">' +
+              '<div class="card-foot">' + (foot.length ? foot.join(' &middot; ') : '<span>' + esc(it.lastUpdated || 'Tap to open') + '</span>') + '</div>' +
+              (it._pending ? '' : '<span class="detail-cue">Open &rsaquo;</span>') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    /* ==================== CREATE ==================== */
+    function submitNewWork() {
+      if (STATE.isSubmitting) return;
+      if (STATE.uploadingCount > 0) return showToast('Waiting for upload...');
+      const title = document.getElementById('nTitle').value.trim();
+      const scope = document.getElementById('nScope').value;
+      const otherScope = document.getElementById('nOtherScope').value.trim();
+
+      if (!title) {
+        document.getElementById('nTitle').focus();
+        return showToast('Title is required.');
+      }
+      if (scope === 'Other' && !otherScope) {
+        document.getElementById('nOtherScope').focus();
+        return showToast('Specify Other scope.');
+      }
+
+      STATE.isSubmitting = true;
+      updateCreateBtnState();
+
+      const uploadedFiles = STATE.newUploadedFiles.filter(f => !f.loading && f.driveFileId).map(f => ({
+        driveFileId: f.driveFileId,
+        fileName: f.fileName,
+        category: f.category,
+        source: f.source,
+        receivedFrom: f.receivedFrom,
+        crsZone: f.crsZone,
+        sizeMb: f.sizeMb,
+        version: f.version,
+        viewUrl: f.viewUrl,
+        downloadUrl: f.downloadUrl
+      }));
+
+      const payload = {
+        uploadedFiles: uploadedFiles,
+        title: title,
+        scope: scope,
+        otherScope: otherScope,
+        project: document.getElementById('nProject').value.trim(),
+        location: document.getElementById('nLocation').value.trim(),
+        proposedBy: document.getElementById('nProposedBy').value.trim(),
+        submittedBy: document.getElementById('nSubmittedBy').value.trim() || STATE.user.fullName,
+        submittedTo: document.getElementById('nSubmittedTo').value.trim(),
+        dateSubmitted: document.getElementById('nDateSubmitted').value || getLocalDateStr(0),
+        assignedTo: document.getElementById('nAssignedTo').value.trim() || STATE.user.fullName,
+        checker: document.getElementById('nChecker').value.trim(),
+        approver: document.getElementById('nApprover').value.trim(),
+        status: document.getElementById('nStatus').value || 'In Processing',
+        priority: document.getElementById('nPriority').value || 'Medium',
+        dueDate: document.getElementById('nDueDate').value,
+        currentStep: document.getElementById('nCurrentStep').value.trim() || 'Created v1',
+        notes: document.getElementById('nNotes').value.trim(),
+        attachments: ''
+      };
+
+      const tempId = 'tmp_' + Date.now();
+      const nowLabel = getLocalDateStr(0);
+      STATE.items.unshift({
+        _tempId: tempId,
+        _pending: true,
+        workId: 'Saving...',
+        currentVersion: 'v1',
+        checkStatus: payload.status === 'Submitted for Check' ? 'Waiting Check' : 'Not Submitted',
+        approvalStatus: 'Not Ready',
+        title: payload.title,
+        scope: payload.scope,
+        otherScope: payload.otherScope,
+        project: payload.project,
+        location: payload.location,
+        proposedBy: payload.proposedBy,
+        submittedBy: payload.submittedBy,
+        submittedTo: payload.submittedTo,
+        dateSubmitted: payload.dateSubmitted,
+        assignedTo: payload.assignedTo,
+        checker: payload.checker,
+        approver: payload.approver,
+        currentStep: payload.currentStep,
+        status: payload.status,
+        priority: payload.priority,
+        dueDate: payload.dueDate,
+        notes: payload.notes,
+        createdDate: nowLabel,
+        lastUpdated: nowLabel,
+        completedDate: '',
+        attachments: '',
+        projectFolderUrl: '',
+        isOverdue: false
+      });
+
+      STATE.highlightId = tempId;
+      if (STATE.quickMode !== 'all') setQuickMode('all');
+      if (document.getElementById('searchInput').value) clearSearch();
+      ['fScope', 'fStatus', 'fChecker', 'fApprover'].forEach(id => { document.getElementById(id).value = ''; });
+
+      resetCreateForm();
+      updateCountsUI();
+      refreshDirectories();
+      showView('home');
+      renderList();
+
+      callApi('createItem', { payload: payload })
+        .then(res => {
+          STATE.isSubmitting = false;
+          updateCreateBtnState();
+          const idx = STATE.items.findIndex(x => x._tempId === tempId);
+          if (idx !== -1) {
+            STATE.items[idx] = res.item || Object.assign(STATE.items[idx], { workId: res.workId });
+            delete STATE.items[idx]._pending;
+            delete STATE.items[idx]._tempId;
+            STATE.highlightId = res.workId;
+          }
+          if (res.revision) {
+            if (!STATE.revisions[res.workId]) STATE.revisions[res.workId] = [];
+            STATE.revisions[res.workId].unshift(res.revision);
+          }
+          if (res.workFiles && res.workFiles.length) {
+            STATE.files[res.workId] = res.workFiles;
+          }
+          updateCountsUI();
+          renderList();
+          showToast('Saved ' + res.workId);
+          setTimeout(() => {
+            if (STATE.highlightId === res.workId) {
+              STATE.highlightId = null;
+              renderList();
+            }
+          }, 2400);
+        })
+        .catch(err => {
+          STATE.isSubmitting = false;
+          updateCreateBtnState();
+          STATE.items = STATE.items.filter(x => x._tempId !== tempId);
+          document.getElementById('nTitle').value = payload.title;
+          document.getElementById('nScope').value = payload.scope;
+          document.getElementById('nDueDate').value = payload.dueDate;
+          showView('create');
+          updateCountsUI();
+          renderList();
+          showToast('Save failed: ' + err.message);
+        });
+    }
+
+    /* ==================== DETAIL VIEW (CLEAN OVERVIEW + 3 TABS) ==================== */
+    function openDetail(workId) {
+      const it = STATE.items.find(x => x.workId === workId);
+      if (!it) return;
+      STATE.editingId = workId;
+
+      const ver = it.currentVersion || 'v1';
+      document.getElementById('mWorkId').textContent = it.workId;
+      const vBadge = document.getElementById('mVerBadge');
+      vBadge.textContent = ver;
+      vBadge.className = 'ver-chip' + (isRevisedVer(ver) ? ' revised' : '');
+      document.getElementById('openEditBtn').classList.toggle('hidden', !STATE.user.canEdit);
+
+      document.getElementById('dTitle').textContent = it.title;
+      document.getElementById('dScope').textContent = it.scope + (it.otherScope ? ' (' + it.otherScope + ')' : '');
+      const stBadge = document.getElementById('dStatusBadge');
+      stBadge.textContent = it.status;
+      stBadge.className = 'badge ' + statusBadgeClass(it.status);
+
+      renderStepper(it);
+      renderFlowBanner(it);
+      renderDetailQuickStrip(it);
+      renderDetailSpecBody(it);
+
+      STATE.fileCatFilter = 'All';
+      document.querySelectorAll('#fcatFilterRow .fcat-pill').forEach(p => p.classList.toggle('active', p.dataset.cat === 'All'));
+      renderCurrentWorkFiles();
+      renderRevisionTimeline(workId);
+      renderBottomActionBar(it);
+
+      document.getElementById('mUploadWrap').classList.toggle('hidden', !STATE.user.canUpload);
+      setSubTab(STATE.subTab || 'files');
+      showView('detail');
+    }
+
+    function renderFlowBanner(it) {
+      const el = document.getElementById('flowBanner');
+      const v = it.currentVersion || 'v1';
+      const st = it.status;
+      let cls = 'flow-banner';
+      let tag = 'Next Step';
+      let msg = '';
+
+      if (st === 'New' || st === 'In Processing') {
+        tag = 'Step 1 of 4 - In Processing (' + v + ')';
+        msg = 'Designer (' + (it.assignedTo || 'Unassigned') + ') prepares ' + v + ' files, then submits for Checker review.';
+      } else if (st === 'Adjusting') {
+        cls += ' adjust';
+        tag = 'Revision Needed (' + v + ')';
+        msg = 'Upload revised ' + v + ' files and re-submit for Checker review.';
+      } else if (st === 'Submitted for Check') {
+        cls += ' warn';
+        tag = 'Step 2 of 4 - Waiting for Checker';
+        msg = 'Checker (' + (it.checker || 'Any Checker') + ') reviews ' + v + ' files: tap Check OK or Adjust.';
+      } else if (st === 'Pending Approval') {
+        cls += ' warn';
+        tag = 'Step 3 of 4 - Waiting for Approver';
+        msg = 'Approver (' + (it.approver || 'Any Approver') + ') reviews checked ' + v + ': tap Approve or Reject.';
+      } else if (st === 'Approved') {
+        cls += ' ok';
+        tag = 'Step 4 of 4 - Approved (' + v + ')';
+        msg = 'Approved! Submit externally or tap Finish to complete.';
+      } else if (st === 'Submitted (External)') {
+        cls += ' ok';
+        tag = 'Step 4 of 4 - Submitted Externally';
+        msg = 'Handed over externally. Tap Mark Finished once finalized.';
+      } else if (st === 'Finished' || st === 'Completed') {
+        cls += ' ok';
+        tag = 'Completed (' + v + ')';
+        msg = 'Finished' + (it.completedDate ? (' on ' + it.completedDate) : '') + '. All files & history are archived below.';
+      } else {
+        tag = st;
+        msg = it.currentStep || 'Tap Edit to update status or resume work.';
+      }
+
+      el.className = cls;
+      el.innerHTML = '<div><span class="flow-banner-tag">' + esc(tag) + '</span>' + esc(msg) + '</div>';
+    }
+
+    function renderDetailQuickStrip(it) {
+      const dueTxt = it.dueDate ? (it.isOverdue ? it.dueDate + ' (Overdue)' : it.dueDate) : '';
+      const cell = (k, v, danger) =>
+        '<div class="qs-item"><div class="qs-k">' + esc(k) + '</div>' +
+        (v ? '<div class="qs-v' + (danger ? ' overdue-txt' : '') + '">' + esc(v) + '</div>'
+           : '<div class="qs-v empty">&mdash;</div>') +
+        '</div>';
+
+      document.getElementById('detailQuickStrip').innerHTML =
+        cell('Due Date', dueTxt, it.isOverdue) +
+        cell('Designer', it.assignedTo) +
+        cell('Checker', it.checker || it.checkStatus) +
+        cell('Approver', it.approver || it.approvalStatus);
+    }
+
+    function specCell(label, val, opts) {
+      const o = opts || {};
+      const hasVal = Boolean(val && String(val).trim());
+      const cls = 'spec-cell' + (o.full ? ' full' : '');
+      let vHtml = '';
+      if (o.href && hasVal) {
+        vHtml = '<a class="spec-link" href="' + esc(o.href) + '" target="_blank" rel="noopener">' + esc(val) + ' &nearr;</a>';
+      } else if (!hasVal) {
+        vHtml = '<span class="spec-v empty">&mdash;</span>';
+      } else if (o.danger) {
+        vHtml = '<span class="spec-v overdue-txt">' + esc(val) + '</span>';
+      } else {
+        vHtml = '<div class="spec-v' + (o.normal ? ' normal' : '') + '">' + esc(val) + '</div>';
+      }
+      return '<div class="' + cls + '"><div class="spec-k">' + esc(label) + '</div>' + vHtml + '</div>';
+    }
+
+    function renderDetailSpecBody(it) {
+      const dueTxt = it.dueDate ? (it.isOverdue ? it.dueDate + ' (Overdue)' : it.dueDate) : '';
+      const chkTxt = it.checker ? (it.checker + ' (' + it.checkStatus + ')') : it.checkStatus;
+      const appTxt = it.approver ? (it.approver + ' (' + it.approvalStatus + ')') : it.approvalStatus;
+      const folderHref = safeUrl(it.projectFolderUrl);
+
+      const coreHtml =
+        '<div class="detail-sec-title">Project &amp; Schedule</div>' +
+        '<div class="spec-grid">' +
+          specCell('Project Name', it.project) +
+          specCell('Land Ref / L-Map', it.location) +
+          specCell('Due Date', dueTxt, { danger: it.isOverdue }) +
+          specCell('Priority', it.priority) +
+          specCell('Date Submitted', it.dateSubmitted) +
+          (it.completedDate ? specCell('Completed Date', it.completedDate) : specCell('Created', it.createdDate)) +
+        '</div>';
+
+      const peopleHtml =
+        '<div class="detail-sec-title">Team &amp; Approval</div>' +
+        '<div class="spec-grid">' +
+          specCell('Designer', it.assignedTo) +
+          specCell('Proposed By', it.proposedBy) +
+          specCell('Submitted By', it.submittedBy) +
+          specCell('Submitted To', it.submittedTo) +
+          specCell('Checker', chkTxt) +
+          specCell('Approver', appTxt) +
+        '</div>';
+
+      const trackHtml =
+        '<div class="detail-sec-title">Tracking &amp; Notes</div>' +
+        '<div class="spec-grid">' +
+          specCell('Current Step', it.currentStep, { full: true, normal: true }) +
+          specCell('Notes / Required Docs', it.notes, { full: true, normal: true }) +
+          specCell('Last Updated', it.lastUpdated || it.createdDate) +
+          (folderHref
+            ? specCell('Drive Folder', 'Open Project Folder', { href: folderHref })
+            : specCell('Version', it.currentVersion || 'v1')) +
+        '</div>';
+
+      document.getElementById('detailSpecBody').innerHTML = coreHtml + peopleHtml + trackHtml;
+    }
+
+    function renderStepper(it) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('stNode' + i).className = 'p-step';
+        document.getElementById('stDot' + i).textContent = String(i);
+      }
+      const markDone = n => {
+        document.getElementById('stNode' + n).className = 'p-step done';
+        document.getElementById('stDot' + n).innerHTML = '&#10003;';
+      };
+      const markCur = (n, cls) => {
+        document.getElementById('stNode' + n).className = 'p-step ' + (cls || 'current');
+      };
+
+      const st = it.status;
+      if (st === 'Adjusting') {
+        markCur(1, 'adjust');
+        document.getElementById('stDot1').innerHTML = '&#8634;';
+      } else if (st === 'New' || st === 'In Processing' || st === 'On Hold') {
+        markCur(1);
+      } else if (st === 'Submitted for Check') {
+        markDone(1); markCur(2);
+      } else if (st === 'Pending Approval') {
+        markDone(1); markDone(2); markCur(3);
+      } else if (st === 'Approved' || st === 'Submitted (External)') {
+        markDone(1); markDone(2); markDone(3); markCur(4);
+      } else if (st === 'Finished' || st === 'Completed') {
+        markDone(1); markDone(2); markDone(3); markDone(4);
+      }
+    }
+
+    function renderBottomActionBar(it) {
+      const box = document.getElementById('bottomActionBtns');
+      const ver = it.currentVersion || 'v1';
+      const nextNum = (parseInt(String(ver).replace(/\D/g, ''), 10) || 1) + 1;
+      const nextVer = 'v' + nextNum;
+      const me = (STATE.user.fullName || '').toLowerCase();
+      const canChk = STATE.user.role === 'Admin' || (STATE.user.role === 'Checker' && (!it.checker || it.checker.toLowerCase() === me));
+      const canApp = STATE.user.role === 'Admin' || (STATE.user.role === 'Approver' && (!it.approver || it.approver.toLowerCase() === me));
+      const canEd = STATE.user.canEdit;
+
+      const btns = [];
+      const addBtn = (labelHtml, plainTitle, action, cls, reqComment) => {
+        btns.push(
+          '<button type="button" class="bar-btn ' + cls + '" data-action="' + esc(action) + '" data-title="' + esc(plainTitle) + '" data-cls="' + cls + '" data-req="' + (reqComment ? '1' : '0') + '">' +
+            labelHtml +
+          '</button>'
+        );
+      };
+
+      if (it.status === 'New' || it.status === 'In Processing' || it.status === 'Adjusting') {
+        if (canEd) {
+          if (it.status !== 'In Processing') addBtn('In Processing', 'In Processing', 'start_processing', 'soft', false);
+          addBtn('Submit ' + esc(ver) + ' for Check', 'Submit ' + ver + ' for Check', 'submit_check', 'teal', false);
+        }
+      } else if (it.status === 'Submitted for Check') {
+        if (canChk) {
+          addBtn('&#8634; Adjust (' + esc(nextVer) + ')', 'Adjust (' + nextVer + ')', 'check_adjust', 'gold', true);
+          addBtn('&#10003; Check OK', 'Check OK', 'check_ok', 'ok', false);
+        }
+      } else if (it.status === 'Pending Approval') {
+        if (canApp) {
+          addBtn('&#8634; Reject (' + esc(nextVer) + ')', 'Reject (' + nextVer + ')', 'reject', 'danger', true);
+          addBtn('&#10003; Approve ' + esc(ver), 'Approve ' + ver, 'approve', 'ok', false);
+        }
+      } else if (it.status === 'Approved') {
+        if (canEd || canApp) {
+          addBtn('Submit External', 'Submit External', 'mark_submitted_external', 'teal', false);
+          addBtn('&#10003; Finish', 'Mark Finished', 'mark_finished', 'ok', false);
+        }
+      } else if (it.status === 'Submitted (External)') {
+        if (canEd || canApp) {
+          addBtn('&#10003; Mark Finished', 'Mark Finished', 'mark_finished', 'ok', false);
+        }
+      }
+
+      STATE.hasBottomActions = btns.length > 0;
+      box.innerHTML = btns.join('');
+    }
+
+    function openActionSheet(action, title, cls, requireComment) {
+      STATE.pendingAction = { action: action, requireComment: requireComment };
+      STATE.wfUploadedFile = null;
+      renderWfUploadedBox();
+
+      document.getElementById('sheetTitle').textContent = title;
+      document.getElementById('sheetCommentLabel').innerHTML = requireComment
+        ? 'Reason / Feedback <span class="req">*</span>'
+        : 'Comment (optional)';
+      document.getElementById('wfComment').value = '';
+      document.getElementById('wfComment').placeholder = requireComment
+        ? 'Explain what needs adjustment...'
+        : 'Add a short note...';
+
+      const confirmBtn = document.getElementById('sheetConfirmBtn');
+      confirmBtn.className = 'bar-btn ' + (cls || 'teal');
+      confirmBtn.textContent = title;
+      confirmBtn.disabled = false;
+
+      document.getElementById('wfFileWrap').classList.toggle('hidden', !STATE.user.canUpload);
+      document.getElementById('actionSheet').classList.remove('hidden');
+      setTimeout(() => document.getElementById('wfComment').focus(), 80);
+    }
+
+    function closeActionSheet() {
+      if (STATE.wfUploading) return showToast('Waiting for file upload...');
+      document.getElementById('actionSheet').classList.add('hidden');
+      STATE.pendingAction = null;
+      STATE.wfUploadedFile = null;
+    }
+
+    function confirmWorkflowAction() {
+      if (!STATE.pendingAction || STATE.wfUploading) return;
+      const workId = STATE.editingId;
+      const it = STATE.items.find(x => x.workId === workId);
+      if (!it) return;
+
+      const comment = document.getElementById('wfComment').value.trim();
+      if (STATE.pendingAction.requireComment && !comment) {
+        document.getElementById('wfComment').focus();
+        return showToast('Please enter feedback first.');
+      }
+
+      const driveLink = (STATE.wfUploadedFile && safeUrl(STATE.wfUploadedFile.url)) ? STATE.wfUploadedFile.url : '';
+      const driveLabel = (STATE.wfUploadedFile && STATE.wfUploadedFile.fileName) ? STATE.wfUploadedFile.fileName : '';
+      const action = STATE.pendingAction.action;
+
+      const confirmBtn = document.getElementById('sheetConfirmBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Updating...';
+
+      callApi('workflowAction', {
+        workId: workId,
+        action: action,
+        payload: {
+          expectedVersion: it.currentVersion || 'v1',
+          comment: comment,
+          driveLink: driveLink,
+          driveLabel: driveLabel,
+          checker: it.checker || '',
+          approver: it.approver || ''
+        }
+      })
+        .then(res => {
+          const idx = STATE.items.findIndex(x => x.workId === workId);
+          if (idx !== -1 && res.item) STATE.items[idx] = res.item;
+          if (res.revision) {
+            if (!STATE.revisions[workId]) STATE.revisions[workId] = [];
+            STATE.revisions[workId].unshift(res.revision);
+          }
+          if (res.workFiles) STATE.files[workId] = res.workFiles;
+          closeActionSheet();
+          updateCountsUI();
+          renderList();
+          openDetail(workId);
+          showToast(res.summary || 'Updated');
+        })
+        .catch(err => {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = document.getElementById('sheetTitle').textContent;
+          showToast('Error: ' + err.message);
+        });
+    }
+
+    function renderRevisionTimeline(workId) {
+      const list = STATE.revisions[workId] || [];
+      document.getElementById('revCountBadge').textContent = list.length;
+      const box = document.getElementById('revisionTimeline');
+      if (!list.length) {
+        box.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:4px 0;">No history yet.</div>';
+        return;
+      }
+      box.innerHTML = list.map(r => {
+        const href = safeUrl(r.driveLink);
+        return '<div class="tl-item">' +
+          '<div class="tl-top">' +
+            '<div><span class="ver-chip ' + (isRevisedVer(r.version) ? 'revised' : '') + '">' + esc(r.version) + '</span> <span class="tl-action">' + esc(r.stageAction) + '</span></div>' +
+            '<span class="tl-time">' + esc(r.timestamp) + '</span>' +
+          '</div>' +
+          '<div class="tl-who">' + esc(r.actionBy) + (r.role ? ' &middot; ' + esc(r.role) : '') + '</div>' +
+          (r.comment ? '<div class="tl-comment">' + esc(r.comment) + '</div>' : '') +
+          (href ? '<a class="tl-link" href="' + esc(href) + '" target="_blank" rel="noopener">Open ' + esc(r.version) + ' File &nearr;</a>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    function renderCurrentWorkFiles() {
+      const workId = STATE.editingId;
+      const it = STATE.items.find(x => x.workId === workId);
+      const box = document.getElementById('mLinksPreview');
+      if (!it) return;
+
+      const structured = STATE.files[workId] || [];
+      const legacyLines = String(it.attachments || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+      const totalLatest = structured.filter(f => f.fileStatus !== 'Superseded').length + legacyLines.length;
+      document.getElementById('fileCountBadge').textContent = totalLatest;
+
+      const filtered = structured.filter(f => {
+        if (STATE.latestFilesOnly && f.fileStatus === 'Superseded') return false;
+        if (STATE.fileCatFilter !== 'All' && f.category !== STATE.fileCatFilter) return false;
+        return true;
+      });
+
+      const showLegacy = (STATE.fileCatFilter === 'All') && legacyLines.length > 0;
+
+      if (!filtered.length && !showLegacy) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      const cards = filtered.map(f => {
+        const catCls = f.category === 'L-Map' ? 'LMap' : f.category;
+        const ext = fileExtLabel(f.fileName);
+        const srcCls = f.source === 'External' ? 'EXT' : (f.source === 'Other Team' ? 'TEAM' : 'INT');
+        const srcLbl = f.source === 'External' ? 'EXT' : (f.source === 'Other Team' ? 'TEAM' : 'INT');
+        const isSup = f.fileStatus === 'Superseded';
+        const preferDownload = (f.category === 'GIS' || f.category === 'AutoCAD' || f.category === 'L-Map' || /\.(zip|dwg|dxf|gpkg|shp|kmz|rar|7z)$/i.test(f.fileName));
+        const primaryUrl = safeUrl(preferDownload ? (f.downloadUrl || f.viewUrl) : (f.viewUrl || f.downloadUrl));
+
+        const metaParts = [
+          '<span class="ver-chip ' + (isRevisedVer(f.version) || /^EXT/i.test(f.version) ? 'revised' : '') + '">' + esc(f.version) + '</span>',
+          '<span class="src-tag ' + srcCls + '">' + srcLbl + '</span>'
+        ];
+        if (isSup) metaParts.push('<span class="src-tag OLD">Old</span>');
+        if (f.receivedFrom) metaParts.push('<span>From: ' + esc(f.receivedFrom) + '</span>');
+        if (f.crsZone && f.crsZone !== 'Local / N/A') metaParts.push('<span>' + esc(f.crsZone) + '</span>');
+        if (f.sizeMb) metaParts.push('<span>' + esc(f.sizeMb) + ' MB</span>');
+
+        return '<div class="file-card' + (isSup ? ' superseded' : '') + '">' +
+          '<div class="fc-badge ' + esc(catCls) + '">' +
+            '<span>' + esc(ext.slice(0, 4)) + '</span>' +
+          '</div>' +
+          '<div class="fc-info">' +
+            '<div class="fc-name" title="' + esc(f.fileName) + '">' + esc(f.fileName) + '</div>' +
+            '<div class="fc-meta">' + metaParts.join('') + '</div>' +
+          '</div>' +
+          '<div class="fc-actions">' +
+            (primaryUrl
+              ? '<a class="fc-act-btn ' + (preferDownload ? 'dl' : '') + '" href="' + esc(primaryUrl) + '" target="_blank" rel="noopener">' + (preferDownload ? '&darr; Get' : 'View') + '</a>'
+              : '') +
+            (STATE.user.canEdit
+              ? '<button type="button" class="file-rm-btn" data-fid="' + esc(f.fileId) + '" title="Remove">&times;</button>'
+              : '') +
+          '</div>' +
+        '</div>';
+      });
+
+      if (showLegacy) {
+        legacyLines.forEach((line, idx) => {
+          const match = line.match(/https?:\/\/\S+/i);
+          if (!match) return;
+          const url = safeUrl(match[0]);
+          if (!url) return;
+          const label = line.slice(0, match.index).replace(/[:\-\s]+$/, '').trim() || ('File ' + (idx + 1));
+          cards.push(
+            '<div class="file-row">' +
+              '<a class="drive-link-btn" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+                '<span>' + esc(label) + '</span><span>&nearr;</span>' +
+              '</a>' +
+              (STATE.user.canEdit ? '<button type="button" class="file-rm-btn" data-url="' + esc(url) + '" title="Remove">&times;</button>' : '') +
+            '</div>'
+          );
+        });
+      }
+
+      box.innerHTML = cards.join('');
+    }
+
+    function saveItemChanges() {
+      if (STATE.isSubmitting) return;
+      const title = document.getElementById('mTitle').value.trim();
+      const scope = document.getElementById('mScope').value;
+      const otherScope = document.getElementById('mOtherScope').value.trim();
+      if (!title) return showToast('Title cannot be empty.');
+      if (scope === 'Other' && !otherScope) return showToast('Specify Other scope.');
+
+      STATE.isSubmitting = true;
+      const saveBtn = document.getElementById('btnSaveEdit');
+      saveBtn.disabled = true;
+
+      const targetId = STATE.editingId;
+      const updates = {
+        title: title,
+        scope: scope,
+        otherScope: otherScope,
+        status: document.getElementById('mStatus').value,
+        checker: document.getElementById('mChecker').value.trim(),
+        approver: document.getElementById('mApprover').value.trim(),
+        priority: document.getElementById('mPriority').value,
+        dateSubmitted: document.getElementById('mDateSubmitted').value,
+        dueDate: document.getElementById('mDueDate').value,
+        currentStep: document.getElementById('mCurrentStep').value.trim(),
+        project: document.getElementById('mProject').value.trim(),
+        location: document.getElementById('mLocation').value.trim(),
+        proposedBy: document.getElementById('mProposedBy').value.trim(),
+        submittedBy: document.getElementById('mSubmittedBy').value.trim(),
+        submittedTo: document.getElementById('mSubmittedTo').value.trim(),
+        assignedTo: document.getElementById('mAssignedTo').value.trim(),
+        notes: document.getElementById('mNotes').value.trim()
+      };
+
+      const idx = STATE.items.findIndex(x => x.workId === targetId);
+      const prevCopy = idx !== -1 ? Object.assign({}, STATE.items[idx]) : null;
+      if (idx !== -1) Object.assign(STATE.items[idx], updates, { _pending: true });
+
+      updateCountsUI();
+      refreshDirectories();
+      openDetail(targetId);
+      renderList();
+
+      callApi('updateItem', { workId: targetId, updates: updates })
+        .then(res => {
+          STATE.isSubmitting = false;
+          saveBtn.disabled = false;
+          const i = STATE.items.findIndex(x => x.workId === targetId);
+          if (i !== -1 && res && res.item) STATE.items[i] = res.item;
+          else if (i !== -1) delete STATE.items[i]._pending;
+          updateCountsUI();
+          renderList();
+          if (STATE.view === 'detail' && STATE.editingId === targetId) openDetail(targetId);
+          showToast('Saved ' + targetId);
+        })
+        .catch(err => {
+          STATE.isSubmitting = false;
+          saveBtn.disabled = false;
+          const i = STATE.items.findIndex(x => x.workId === targetId);
+          if (i !== -1 && prevCopy) STATE.items[i] = prevCopy;
+          updateCountsUI();
+          renderList();
+          if (STATE.view === 'detail' && STATE.editingId === targetId) openDetail(targetId);
+          showToast('Save failed: ' + err.message);
+        });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
